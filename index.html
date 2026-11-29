@@ -1343,6 +1343,7 @@ function badges(){
   if(admin&&!$('vadm').classList.contains('hide')&&!$('arec').classList.contains('hide')&&!$('rlist').classList.contains('hide'))recep();
 }
 function irA(r){
+  if(r==='adm'&&window.__ROL==='tatuador')return;
   $('home').classList.add('hide');$('app').classList.remove('hide');document.body.dataset.role=r;
   $('rolLbl').textContent={cli:'Cliente',art:'Tatuador',adm:'Administración'}[r];
   if(r==='cli')vista(false);else if(r==='art')vistaArt();else vista(true);
@@ -1520,13 +1521,27 @@ $('bell').addEventListener('click',function(){
 $('npanel').addEventListener('click',function(e){
   if(!e.target.closest('#pushon'))return;
   activarPush(function(t,ok){var m=$('pushmsg');if(m){m.style.color=ok?'var(--ok)':'var(--ac)';m.textContent=t}if(ok){var b=$('pushon');if(b)b.remove()}})});
+// ===== Rol del personal: la tatuadora ve solo Cliente y Tatuador =====
+function aplicaRol(r){window.__ROL=r||'';var o=document.getElementById('rolst');
+  if(r==='tatuador'){if(!o){var s=document.createElement('style');s.id='rolst';s.textContent='[data-go="adm"]{display:none!important}';document.head.appendChild(s)}}
+  else if(o)o.remove()}
+(function(){try{
+  var u=firebase.auth().currentUser;if(!u||u.isAnonymous||!u.email)return;
+  var em=u.email.toLowerCase(),c='';try{c=localStorage.getItem('rst_rol')||''}catch(e){}
+  if(c.split('|')[0]===em&&c.split('|')[1]==='tatuador')aplicaRol('tatuador');
+  firebase.firestore().doc('staff/'+em).get().then(function(d){var r=(d.data()||{}).rol||'';try{localStorage.setItem('rst_rol',em+'|'+r)}catch(e){}aplicaRol(r)}).catch(function(){});
+}catch(e){}})();
+// Al tocar un aviso del celular: abrir la app y mostrar las notificaciones
+function abrirCampana(){try{var p=$('npanel');if(who()&&p&&p.classList.contains('hide'))$('bell').click()}catch(e){}}
+try{if(navigator.serviceWorker){navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.sigma==='notif')abrirCampana()});if(navigator.serviceWorker.startMessages)navigator.serviceWorker.startMessages()}}catch(e){}
+if(location.hash==='#notif')setTimeout(function(){abrirCampana();try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}},3500);
 // Respaldo sin servidor: avisa mientras la app siga abierta en segundo plano
 var _ln=null;
 setInterval(function(){try{
   var w=who();if(!w||pushTok()||localStorage.getItem('rst_localnoti')!=='1'||Notification.permission!=='granted')return;
   if(!_ln||_ln.w!==w){_ln={w:w,f:new Date().toISOString()};return}
   nl().filter(function(n){return n.para===w&&!n.l&&n.f>_ln.f}).forEach(function(n){_ln.f=n.f;
-    if(document.hidden)navigator.serviceWorker.ready.then(function(r){r.showNotification('Sigma Studio',{body:n.txt,tag:String(n.id)})})})
+    if(document.hidden)navigator.serviceWorker.ready.then(function(r){r.showNotification('Sigma Studio',{body:n.txt,tag:String(n.id),icon:'icon-192.png',badge:'badge-96.png'})})})
 }catch(e){}},3000);
 function saldo(e){return (e.pend||0)-(e.pag||[]).reduce(function(a,p){return a+p.m},0)}
 function genRem(){
