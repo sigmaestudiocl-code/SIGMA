@@ -1285,13 +1285,13 @@ function migrar(){clientes().filter(function(c){return c.estado==='aprobado'}).f
 try{migrar()}catch(e){}
 try{var A0=getA(),c0=false;A0.forEach(function(x){if(!x.codigo){x.codigo=genCod(A0);c0=true}});if(c0)localStorage.setItem('archivo',JSON.stringify(A0))}catch(e){}
 function archRows(l){
-  return l.length?l.map(function(e){var t=e.procedimiento||{};return `<div class="tat"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(e.folio)}</b><span style="color:var(--mut);font-size:13px">${new Date(e.aprobacion.fecha).toLocaleDateString('es-CL')}</span></div><div style="font-size:14px">${esc(e.nombre)}</div><div class="hint">${esc(e.artista)} · ${esc(t.tipo||'')} · ${esc(t.zona||'')}</div><div style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="sm" data-av="${e.aid}">Ver</button><button type="button" class="sm" data-ad="${e.aid}">Descargar</button><button type="button" class="sm" data-cenv="${e.aid}">Volver a enviar (PDF)</button></div><div class="hint" id="cenvm${e.aid}"></div><div id="av${e.aid}"></div></div>`}).join(''):'<div class="hint">El archivo está vacío.</div>';
+  return l.length?l.map(function(e){var t=e.procedimiento||{};if(e.imp)return `<div class="tat"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(e.folio)}</b><span style="color:var(--mut);font-size:13px">${new Date(e.aprobacion.fecha).toLocaleDateString('es-CL')}</span></div><div style="font-size:14px">${esc(e.nombre)}</div><div class="hint">${esc(e.artista)} · ${esc(t.tipo||'')} · ${esc(t.zona||'')}</div><span class="tag">Importado desde Excel</span></div>`;return `<div class="tat"><div style="display:flex;justify-content:space-between;gap:8px"><b>${esc(e.folio)}</b><span style="color:var(--mut);font-size:13px">${new Date(e.aprobacion.fecha).toLocaleDateString('es-CL')}</span></div><div style="font-size:14px">${esc(e.nombre)}</div><div class="hint">${esc(e.artista)} · ${esc(t.tipo||'')} · ${esc(t.zona||'')}</div><div style="display:flex;gap:16px;flex-wrap:wrap"><button type="button" class="sm" data-av="${e.aid}">Ver</button><button type="button" class="sm" data-ad="${e.aid}">Descargar</button><button type="button" class="sm" data-cenv="${e.aid}">Volver a enviar (PDF)</button></div><div class="hint" id="cenvm${e.aid}"></div><div id="av${e.aid}"></div></div>`}).join(''):'<div class="hint">El archivo está vacío.</div>';
 }
 function recepArch(){var q=norm($('rbus').value||'');$('rl').innerHTML=archRows(getA().filter(function(e){return !q||norm(e.folio+' '+(e.codigo||'')+' '+e.nombre+' '+e.documento+' '+e.artista).indexOf(q)>-1}).reverse())}
 $('rbus').addEventListener('input',recep);
 $('vcb').addEventListener('click',function(){var v=$('vcod').value.trim().toUpperCase(),e=getA().filter(function(x){return x.codigo===v})[0],r=$('vres');
   r.innerHTML=!v?'<span class="err">Ingresa un código</span>':e?'<span style="color:var(--ok)">✓ Documento válido</span><br>'+esc(e.folio)+' · '+esc(e.nombre)+'<br>Tatuador: '+esc(e.artista)+' · Aprobado: '+fmtF(e.aprobacion&&e.aprobacion.fecha):'<span class="err">✗ Código no encontrado: el documento no es válido</span>'});
-function abrirArch(id){var e=getA().filter(function(x){return x.aid===id})[0];if(!e)return;acur=id;$('rlist').classList.add('hide');$('rev').classList.remove('hide');$('rev').innerHTML=revHTML(e);window.scrollTo(0,0)}
+function abrirArch(id){var e=getA().filter(function(x){return x.aid===id})[0];if(!e||e.imp)return;acur=id;$('rlist').classList.add('hide');$('rev').classList.remove('hide');$('rev').innerHTML=revHTML(e);window.scrollTo(0,0)}
 function archClick(e,adm){
   var v=e.target.closest('[data-av]'),d=e.target.closest('[data-ad]'),m=e.target.closest('[data-ae]');
   if(v){var id=+v.dataset.av;if(adm)abrirArch(id);else{var bx=document.getElementById('av'+id);bx.innerHTML=bx.innerHTML?'':compHTML(getA().filter(function(x){return x.aid===id})[0])}}
@@ -3902,7 +3902,7 @@ var csv=(n,r)=>{try{csvDl(n,r)}catch(e){}};
 /* --- estructura: barra de áreas + panes nuevos --- */
 var bar=$('at-rec').parentNode;bar.id='atabs';
 var dst=document.createElement('style');dst.textContent='#adept{border:1px solid var(--dc);border-left:7px solid var(--dc);background:var(--card);background-image:linear-gradient(90deg,color-mix(in srgb,var(--dc) 22%,transparent),transparent 70%);border-radius:12px;padding:12px;margin:0 0 10px}#adept .dh{display:flex;gap:10px;align-items:center}#adept .di{font-size:26px;line-height:1}#adept .dt{font-size:17px;font-weight:800;color:var(--dc);display:block}#adept .ds{font-size:12px;color:var(--mut)}#adept .dk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}#adept .dk span{font-size:12px;padding:4px 10px;border-radius:99px;border:1px solid var(--dc);background:var(--card)}#adept .dk b{color:var(--dc)}#aareas{display:grid!important;grid-template-columns:1fr 1fr;gap:8px}#aareas button{box-shadow:inset 0 4px 0 var(--dc);border-color:var(--dc)!important}#aareas button.on{background:var(--dc)!important;color:#fff!important;box-shadow:none}#atabs button.on{background:var(--dc)!important;border-color:var(--dc)!important;color:#fff!important}#atabs{border-bottom:3px solid var(--dc);padding-bottom:10px}';document.head.appendChild(dst);
-bar.insertAdjacentHTML('beforebegin','<div id="adept"></div><div class="tabs" id="aareas">'+Object.keys(AREAS).map(k=>'<button type="button" data-ar="'+k+'" style="font-weight:700;--dc:'+AREAS[k].c+'">'+AREAS[k].ic+' '+AREAS[k].t+'</button>').join('')+'</div><div id="aflow"></div>');
+bar.insertAdjacentHTML('beforebegin','<div id="adept"></div><div class="tabs" id="aareas">'+Object.keys(AREAS).filter(k=>k!=='cfg').map(k=>'<button type="button" data-ar="'+k+'" style="font-weight:700;--dc:'+AREAS[k].c+'">'+AREAS[k].ic+' '+AREAS[k].t+'</button>').join('')+'</div><div id="aflow"></div>');
 Object.keys(NEW).forEach(k=>bar.insertAdjacentHTML('beforeend','<button type="button" id="at-'+k+'">'+LBL[k]+'</button>'));
 Object.keys(LBL).forEach(k=>{var b=$('at-'+k);if(b)b.textContent=LBL[k]});
 $('acfg').insertAdjacentHTML('afterend',Object.keys(NEW).map(k=>'<div id="'+NEW[k]+'" class="hide"></div>').join(''));
@@ -4265,6 +4265,7 @@ xab.insertAdjacentHTML('beforebegin','<div class="asep" id="asep2"><span>Subproc
 xab.insertAdjacentHTML('afterend','<div class="asep line" id="asep3"></div>');
 var _sa=setArea;setArea=function(a,g){_sa(a,g);var one=AREAS[a].tabs.length<2;xab.style.display=one?'none':'';$('asep2').style.display=one?'none':'';$('asep3').style.display=one?'none':''};
 
+window.sigmaGoCfg=function(){setArea('cfg')};
 /* impresoras: se eligen desde Activos (solo disponibles) */
 function impAvail(){var A=ld('activos','[]'),T=getT(),u={};T.forEach(function(t){if(t.imp){var m=/ACT-\d+/.exec(t.imp.modelo||'');if(m)u[m[0]]=(u[m[0]]||0)+1}});
  return A.filter(function(a){var n=String(a.n||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'');return a.e!=='Baja'&&/impresora|termo/i.test(n)&&!/\bink\b|tinta/i.test(n)&&(a.q||1)-(u[a.cod]||0)>0})}
@@ -4537,6 +4538,77 @@ $('impold').addEventListener('click',function(){
   sd('libro',L);addCats(add);fin(D.length,0,ym(Date.now())+'-01')});
 })();}catch(e){console.error("Import:",e)}
 
+
+/* ===== Sincronizar consentimientos anteriores (Excel/CSV) → Clientes atendidos y Consentimientos ===== */
+try{(function(){
+var $$=function(i){return document.getElementById(i)};
+var host=$$('cres');if(!host)return;
+var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
+var N=function(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()};
+var RX={nombre:/^(nombre|cliente|nombre (completo|cliente)|nombres?)\b/,doc:/rut|documento|pasaporte|cedula|dni|n.? ?doc/,fecha:/fecha/,art:/tatuador|artista|tattoo/,folio:/folio|ficha|correlativo/,tel:/telef|celular|fono|whatsapp|movil/,mail:/correo|e-?mail|mail/,tipo:/tipo|diseno|tatuaje|procedimiento/,zona:/zona|ubicacion/};
+function findHead(rows){var best=-1,bs=0,i,j,s,c;for(i=0;i<Math.min(rows.length,15);i++){s=0;(rows[i]||[]).forEach(function(v){var t=N(v);if(t&&(RX.nombre.test(t)||RX.doc.test(t)||RX.fecha.test(t)||RX.art.test(t)||RX.folio.test(t)))s++});if(s>bs){bs=s;best=i}}return bs>=2?best:-1}
+function map(h){var m={};h.forEach(function(v,i){var t=N(v);if(!t)return;
+ if(m.nombre==null&&RX.nombre.test(t)&&!/represent|apoderad/.test(t))m.nombre=i;
+ else if(m.doc==null&&RX.doc.test(t)&&!/represent/.test(t))m.doc=i;
+ else if(m.fecha==null&&RX.fecha.test(t)&&!/nac/.test(t))m.fecha=i;
+ else if(m.art==null&&RX.art.test(t))m.art=i;
+ else if(m.folio==null&&RX.folio.test(t))m.folio=i;
+ else if(m.tel==null&&RX.tel.test(t))m.tel=i;
+ else if(m.mail==null&&RX.mail.test(t))m.mail=i;
+ else if(m.tipo==null&&RX.tipo.test(t))m.tipo=i;
+ else if(m.zona==null&&RX.zona.test(t))m.zona=i});return m}
+function pad(n){return n<10?'0'+n:''+n}
+function pf(v){if(v==null||v==='')return '';
+ if(v instanceof Date&&!isNaN(v))return v.getFullYear()+'-'+pad(v.getMonth()+1)+'-'+pad(v.getDate());
+ if(typeof v==='number'){if(v>20000&&v<80000){var d=new Date(Math.round((v-25569)*864e5));return d.getUTCFullYear()+'-'+pad(d.getUTCMonth()+1)+'-'+pad(d.getUTCDate())}return ''}
+ var s=String(v).trim(),m=s.match(/^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)return m[1]+'-'+pad(+m[2])+'-'+pad(+m[3]);
+ m=s.match(/^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{2,4})/);if(m){var y=+m[3];if(y<100)y+=2000;var dd=+m[1],mm=+m[2];if(mm>12&&dd<=12){var t=dd;dd=mm;mm=t}return y+'-'+pad(mm)+'-'+pad(dd)}return ''}
+function csvRows(t){t=t.replace(/^\ufeff/,'');var f=t.split(/\r?\n/)[0]||'',dl=f.split(';').length>f.split(',').length?';':(f.split('\t').length>f.split(',').length?'\t':','),rows=[],r=[],cc='',q=false,i,ch;
+ for(i=0;i<t.length;i++){ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){cc+='"';i++}else q=false}else cc+=ch}else if(ch==='"')q=true;else if(ch===dl){r.push(cc);cc=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(cc);cc='';rows.push(r);r=[]}else cc+=ch}
+ if(cc!==''||r.length){r.push(cc);rows.push(r)}return rows}
+function loadX(cb){if(window.XLSX)return cb();var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';s.onload=cb;s.onerror=function(){msg('No se pudo cargar el lector de Excel (¿sin internet?). Guarda el archivo como CSV e inténtalo de nuevo.',1)};document.head.appendChild(s)}
+function getA2(){try{return JSON.parse(localStorage.getItem('archivo')||'[]')}catch(e){return[]}}
+function rutKey(d){return String(d||'').replace(/[^0-9kK]/g,'').toUpperCase()}
+function hashN(s){var h=0,i;for(i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))>>>0;return h.toString(36).toUpperCase()}
+
+host.insertAdjacentHTML('afterend','<div class="tat" id="cimx"><b>Sincronizar consentimientos anteriores (Excel o CSV)</b><div class="hint" id="cims"></div><div class="hint">Sube la planilla de consentimientos ingresados antes de la app. Se detectan las columnas (nombre, RUT/documento, fecha, tatuador, folio, teléfono, correo, tipo, zona). Los registros quedan en <b>Consentimientos archivados</b> y cuentan en <b>Clientes atendidos</b> y en la base de clientes. El <b>tatuador se guarda tal como está en la planilla</b>, sin vincularlo a los tatuadores creados en la app.</div><input type="file" id="cimf" accept=".xlsx,.xls,.csv" style="margin:8px 0"><div id="cimp"></div><label style="display:flex;gap:8px;align-items:center;margin:8px 0"><input type="checkbox" id="cimrep" checked> Reemplazar los consentimientos importados antes</label><button type="button" class="main hide" id="cimgo" style="padding:10px">Importar consentimientos</button><div style="margin-top:10px"><button type="button" class="sm" id="cimdel">Eliminar consentimientos importados</button></div><div class="hint" id="cimm"></div></div>');
+function msg(t,err){var m=$$('cimm');m.style.color=err?'var(--ac)':'var(--ok)';m.textContent=t}
+function estado(){var n=getA2().filter(function(x){return x.imp}).length;$$('cims').textContent=n?'Consentimientos importados hoy: '+n:'No hay consentimientos importados.'}
+estado();
+var PEND=null;
+function proc(S){var out=[],skip=0,nof=0,hojas=0;
+ S.forEach(function(s){var hi=findHead(s.rows);if(hi<0)return;var m=map(s.rows[hi]);if(m.nombre==null&&m.doc==null)return;hojas++;
+  for(var i=hi+1;i<s.rows.length;i++){var r=s.rows[i]||[],g=function(k){return m[k]==null?'':String(r[m[k]]==null?'':r[m[k]]).trim()};
+   var nom=g('nombre'),doc=g('doc');if(!nom&&!doc){skip++;continue}
+   var f=m.fecha!=null?pf(r[m.fecha]):'';if(!f){nof++;continue}
+   out.push({nombre:nom||doc,doc:doc,fecha:f,art:g('art'),folio:g('folio'),tel:g('tel'),mail:g('mail'),tipo:g('tipo'),zona:g('zona')})}});
+ if(!out.length){PEND=null;$$('cimp').innerHTML='';$$('cimgo').classList.add('hide');msg('No se encontraron consentimientos. La planilla necesita al menos columnas de Nombre (o RUT) y Fecha.',1);return}
+ PEND=out;var cl={},ar={},fmin='9999',fmax='';
+ out.forEach(function(x){cl[rutKey(x.doc)||('N'+hashN(N(x.nombre)))]=1;if(x.art)ar[x.art]=1;if(x.fecha<fmin)fmin=x.fecha;if(x.fecha>fmax)fmax=x.fecha});
+ $$('cimp').innerHTML='<div class="ok" style="margin:8px 0;border-color:var(--bd)"><dl><dt>Consentimientos</dt><dd><b>'+out.length+'</b> ('+hojas+' hoja'+(hojas>1?'s':'')+')</dd><dt>Clientes distintos</dt><dd>'+Object.keys(cl).length+'</dd><dt>Tatuadores en la planilla</dt><dd>'+(Object.keys(ar).length?E(Object.keys(ar).join(', ')):'sin dato')+'</dd><dt>Período</dt><dd>'+fmin+' a '+fmax+'</dd>'+(nof?'<dt>Omitidos sin fecha</dt><dd>'+nof+'</dd>':'')+(skip?'<dt>Filas vacías</dt><dd>'+skip+'</dd>':'')+'</dl></div>';
+ $$('cimgo').classList.remove('hide');msg('Revisa el resumen y toca "Importar consentimientos".')}
+function leer(file){var rd=new FileReader();rd.onload=function(){var buf=rd.result;
+  if(/\.csv$/i.test(file.name)||file.type==='text/csv'){var t=new TextDecoder('utf-8').decode(buf);if(t.indexOf('\ufffd')>=0)t=new TextDecoder('windows-1252').decode(buf);proc([{n:file.name,rows:csvRows(t)}])}
+  else loadX(function(){try{var wb=XLSX.read(buf,{type:'array'});proc(wb.SheetNames.map(function(n){return{n:n,rows:XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,raw:true,defval:''})}}))}catch(e){msg('No se pudo leer el archivo: '+(e.message||e),1)}})};
+ rd.readAsArrayBuffer(file)}
+$$('cimf').addEventListener('change',function(){var f=this.files[0];if(f){$$('cimgo').classList.add('hide');$$('cimp').innerHTML='';leer(f)}});
+function refresh(){estado();try{if(typeof cdbRender==='function')cdbRender()}catch(e){}try{if(typeof recep==='function')recep()}catch(e){}try{if(typeof badges==='function')badges()}catch(e){}}
+$$('cimgo').addEventListener('click',function(){if(!PEND)return;
+ var A=getA2();if($$('cimrep').checked)A=A.filter(function(x){return !x.imp});
+ var seen={};A.forEach(function(x){if(x.imp)seen[x.clave+'|'+String(x.aprobacion&&x.aprobacion.fecha||'').slice(0,10)+'|'+N(x.artista)]=1});
+ var aid=+(localStorage.getItem('aidN')||0),n=0,dup=0,hn=A.filter(function(x){return x.imp}).length;
+ PEND.forEach(function(x){var k=rutKey(x.doc)||('N'+hashN(N(x.nombre))),kk=k+'|'+x.fecha+'|'+N(x.art);if(seen[kk]){dup++;return}seen[kk]=1;
+  aid++;n++;hn++;var iso=x.fecha+'T12:00:00.000Z',cod='';try{cod=typeof genCod==='function'?genCod(A):''}catch(e){}
+  A.push({aid:aid,imp:1,origen:'excel',clave:k,folio:x.folio||('HIST-'+String(hn).padStart(4,'0')),codigo:cod,nombre:x.nombre,documento:x.doc,nacimiento:'',direccion:'',comuna:'',ciudad:'',region:'',nacionalidad:'',telefono:x.tel,correo:x.mail,artista:x.art,estado:'aprobado',creado:iso,
+   procedimiento:{tipo:x.tipo,zona:x.zona},docs:[],envios:{},aprobacion:{fecha:iso,por:'Importado desde Excel'},hist:[{t:'Consentimiento anterior importado desde Excel',por:'Sistema',f:iso}]})});
+ try{localStorage.setItem('archivo',JSON.stringify(A));localStorage.setItem('aidN',aid)}catch(e){msg('No hay espacio para guardar los consentimientos',1);return}
+ PEND=null;$$('cimp').innerHTML='';$$('cimgo').classList.add('hide');$$('cimf').value='';refresh();
+ msg('✓ '+n+' consentimientos importados'+(dup?' ('+dup+' repetidos omitidos)':'')+'. Ya figuran en Consentimientos archivados, Clientes atendidos y la base de clientes.')});
+$$('cimdel').addEventListener('click',function(){var A=getA2(),k=A.filter(function(x){return x.imp}).length;if(!k){msg('No hay consentimientos importados.');return}
+ try{localStorage.setItem('archivo',JSON.stringify(A.filter(function(x){return !x.imp})))}catch(e){return}
+ refresh();msg('✓ '+k+' consentimientos importados eliminados. Los creados en la app no se tocan.')});
+})()}catch(err){console.error('ImportConsent:',err)}
+
 /* ===== v6: sesión persistente + actualización automática sin perder la sesión ===== */
 try{(function(){
 var K='rem_ses',U='rem_upd',TA=7*864e5,TD=12*36e5,ready=false,lastAct=Date.now(),busy=false;
@@ -4568,7 +4640,7 @@ function restore(){
         if(!u||!u.activo||!window.__ctlEnter)return;
         window.__ctlEnter(u,!!s.fa);
       }else{window.admin=true;irA('adm')}
-      var ab=s.ar?document.querySelector('#aareas button[data-ar="'+s.ar+'"]'):null;if(ab&&!ab.classList.contains('ctlh'))ab.click();
+      var ab=s.ar?document.querySelector('#aareas button[data-ar="'+s.ar+'"]'):null;if(s.ar==='cfg'&&window.sigmaGoCfg)window.sigmaGoCfg();else if(ab&&!ab.classList.contains('ctlh'))ab.click();
       var tb=s.t?$$('at-'+s.t):null;if(tb&&!tb.classList.contains('ctlh'))tb.click();
     }
   }catch(e){console.error('sesión',e)}
@@ -4608,7 +4680,7 @@ setTimeout(check,8000);setInterval(check,6e5);
 // ===== Interfaz moderna: encabezado, deshacer y transiciones =====
 (function(){
   // Engranaje (configuración) junto a la campana
-  var g=$('cfgb');if(g)g.addEventListener('click',function(){var t=(who()==='ADMIN')?$('at-cfg'):$('bt-per');if(t)t.click()});
+  var g=$('cfgb');if(g)g.addEventListener('click',function(){if(who()==='ADMIN'&&window.sigmaGoCfg){window.sigmaGoCfg();return}var t=(who()==='ADMIN')?$('at-cfg'):$('bt-per');if(t)t.click()});
   // Escalonado de las tarjetas del inicio
   [].forEach.call(document.querySelectorAll('[data-go]'),function(e,i){e.style.setProperty('--i',i)});
   // Transiciones al mostrar paneles y ventanas
