@@ -4233,7 +4233,6 @@ setInterval(function(){try{var b=document.getElementById('at-ped');if(!b)return;
 var xst=document.createElement('style');xst.textContent=`
 #aareas{display:grid!important;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 4px}
 #aareas button,#invsel button{padding:18px 8px!important;font-size:16px!important;font-weight:700;border-radius:14px;background:transparent!important;color:var(--tx)!important;border:1px solid var(--bd)!important;opacity:.45;transition:opacity .15s,box-shadow .15s}
-#aareas button:last-child{grid-column:1/-1}
 #aareas button.on,#invsel button.on{background:var(--pr)!important;border-color:var(--pr)!important;color:var(--on)!important;opacity:1;box-shadow:0 0 0 3px color-mix(in srgb,var(--pr) 35%,transparent)}
 #invsel{display:grid!important;grid-template-columns:1fr;gap:8px;margin-bottom:10px}
 #invsel button{padding:14px 10px!important;font-size:15px!important;text-align:left}
@@ -4246,7 +4245,7 @@ var xst=document.createElement('style');xst.textContent=`
 #adept .dt{color:var(--pr)!important}
 @media (min-width:900px){
 .wrap{max-width:1180px;padding:24px 32px}
-#aareas{grid-template-columns:repeat(5,1fr)}#aareas button:last-child{grid-column:auto}
+#aareas{grid-template-columns:repeat(2,1fr)}
 #invsel{grid-template-columns:repeat(3,1fr)}
 #ahdr+.tabs{grid-template-columns:repeat(4,1fr)!important}
 #vcli form,#lg{max-width:760px;margin-left:auto;margin-right:auto}
