@@ -3906,7 +3906,7 @@ bar.insertAdjacentHTML('beforebegin','<div id="adept"></div><div class="tabs" id
 Object.keys(NEW).forEach(k=>bar.insertAdjacentHTML('beforeend','<button type="button" id="at-'+k+'">'+LBL[k]+'</button>'));
 Object.keys(LBL).forEach(k=>{var b=$('at-'+k);if(b)b.textContent=LBL[k]});
 $('acfg').insertAdjacentHTML('afterend',Object.keys(NEW).map(k=>'<div id="'+NEW[k]+'" class="hide"></div>').join(''));
-$('acdb').querySelector('h2').insertAdjacentHTML('afterend','<div id="cres"></div>');
+$('acdb').querySelector('h2').insertAdjacentHTML('afterend','<div id="cresA"></div>');
 var hp=Q('#home .hb.adm small');if(hp)hp.textContent='Operaciones · Finanzas · Logística · RRHH';
 
 /* --- navegación --- */
@@ -3981,7 +3981,7 @@ $('rcsv').addEventListener('click',()=>csv('resumen-artistas.csv',[['Alias','Nom
 /* --- RRHH: clientes atendidos (resumen) --- */
 function cliR(){var A=getA(),mes=ym(Date.now()),u={},po={};A.forEach(e=>{var k=(typeof clave==='function'&&clave(e))||e.nombre;u[k]=(u[k]||0)+1;po[e.artista]=(po[e.artista]||0)+1});
  var ks=Object.keys(u),rec=ks.filter(k=>u[k]>1).length,mm=A.filter(e=>e.aprobacion&&ym(e.aprobacion.fecha)===mes).length;
- $('cres').innerHTML='<div class="ok" style="margin:12px 0;border-color:var(--bd)"><dl><dt>Clientes atendidos</dt><dd><b>'+ks.length+'</b></dd><dt>Atenciones (folios)</dt><dd>'+A.length+'</dd><dt>Este mes</dt><dd>'+mm+'</dd><dt>Recurrentes</dt><dd>'+rec+'</dd><dt>Nuevos</dt><dd>'+(ks.length-rec)+'</dd><dt><b>Por artista</b></dt><dd></dd>'+Object.keys(po).sort((a,b)=>po[b]-po[a]).map(k=>'<dt>'+h(k)+'</dt><dd>'+po[k]+'</dd>').join('')+'</dl></div>'}
+ $('cresA').innerHTML='<div class="ok" style="margin:12px 0;border-color:var(--bd)"><dl><dt>Clientes atendidos</dt><dd><b>'+ks.length+'</b></dd><dt>Atenciones (folios)</dt><dd>'+A.length+'</dd><dt>Este mes</dt><dd>'+mm+'</dd><dt>Recurrentes</dt><dd>'+rec+'</dd><dt>Nuevos</dt><dd>'+(ks.length-rec)+'</dd><dt><b>Por artista</b></dt><dd></dd>'+Object.keys(po).sort((a,b)=>po[b]-po[a]).map(k=>'<dt>'+h(k)+'</dt><dd>'+po[k]+'</dd>').join('')+'</dl></div>'}
 if(typeof cdbRender==='function'){var _c=cdbRender;cdbRender=function(){_c.apply(this,arguments);cliR()}}
 
 /* --- Procesos financieros: flujo de caja --- */
@@ -4541,7 +4541,7 @@ $('impold').addEventListener('click',function(){
 /* ===== Sincronizar consentimientos anteriores (Excel/CSV) → Clientes atendidos y Consentimientos ===== */
 try{(function(){
 var $$=function(i){return document.getElementById(i)};
-var host=$$('cres');if(!host)return;
+var host=$$('cresA');if(!host)return;
 var E=function(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})};
 var N=function(s){return String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()};
 var RX={nombre:/^(nombre|cliente|nombre (completo|cliente)|nombres?)\b/,doc:/rut|documento|pasaporte|cedula|dni|n.? ?doc/,fecha:/fecha/,art:/tatuador|artista|tattoo/,folio:/folio|ficha|correlativo/,tel:/telef|celular|fono|whatsapp|movil/,mail:/correo|e-?mail|mail/,tipo:/tipo|diseno|tatuaje|procedimiento/,zona:/zona|ubicacion/};
