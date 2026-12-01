@@ -1261,7 +1261,7 @@ $('rev').addEventListener('click',function(e){
 
 // ---- Folio, archivo, descargas y honorarios ----
 var acur=null,RET={2026:15.25,2027:16,2028:17};
-function folioNuevo(){var y=new Date().getFullYear(),re=new RegExp('^FOLIO'+y+'-(\\d+)$'),mx=0;try{['clientes','archivo'].forEach(function(q){var l=[];try{l=JSON.parse(localStorage.getItem(q)||'[]')}catch(e){}l.forEach(function(x){var m=re.exec((x&&x.folio)||'');if(m&&+m[1]>mx)mx=+m[1]})});var k='folioN'+y,n=Math.max(+(localStorage.getItem(k)||0),mx)+1;localStorage.setItem(k,n);return 'FOLIO'+y+'-'+String(n).padStart(4,'0')}catch(e){return 'FOLIO'+y+'-'+String(Math.floor(Date.now()/1000)%100000).padStart(5,'0')}}
+function folioNuevo(){var y=new Date().getFullYear(),re=/^FOLIO\d{4}-(\d+)$/,mx=0;try{['clientes','archivo'].forEach(function(q){var l=[];try{l=JSON.parse(localStorage.getItem(q)||'[]')}catch(e){}l.forEach(function(x){var m=re.exec((x&&x.folio)||'');if(m&&+m[1]>mx)mx=+m[1]})});var seq=+(localStorage.getItem('folioSeq')||0);for(var a=y-6;a<=y;a++)seq=Math.max(seq,+(localStorage.getItem('folioN'+a)||0));var n=Math.max(seq,mx)+1;localStorage.setItem('folioSeq',n);localStorage.setItem('folioN'+y,n);return 'FOLIO'+y+'-'+String(n).padStart(4,'0')}catch(e){return 'FOLIO'+y+'-'+String(Math.floor(Date.now()/1000)%100000).padStart(5,'0')}}
 function folioDe(k){return folioNuevo()}
 function getA(){try{return JSON.parse(localStorage.getItem('archivo')||'[]')}catch(e){return[]}}
 function saveA(id,fn){try{var l=getA();l.forEach(function(x){if(x.aid===id)fn(x)});localStorage.setItem('archivo',JSON.stringify(l));return true}catch(e){return false}}
