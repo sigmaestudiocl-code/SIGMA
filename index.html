@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-11-26.3">
+<meta name="app-build" content="2026-12-02.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -195,8 +195,8 @@ if(staff){
    var btn=this;btn.disabled=true;nm('Creando…',1);
    db2.doc('staff/'+em).set({rol:rol,creado:new Date().toISOString(),por:me}).then(function(){
     var sec;try{sec=firebase.app('sec')}catch(e){sec=firebase.initializeApp(window.SIGMA_FB,'sec')}
-    return sec.auth().createUserWithEmailAndPassword(em,pw).then(function(){return sec.auth().signOut()}).then(function(){return 'ok'}).catch(function(e){if(e&&e.code==='auth/email-already-in-use')return 'existia';return db2.doc('staff/'+em).delete().then(function(){throw e})})
-   }).then(function(r){btn.disabled=false;nm(r==='existia'?'Esa cuenta ya existía: quedó autorizada con su contraseña actual':'Usuario creado. Entrégale su correo y la contraseña temporal',1);document.getElementById('nem').value='';document.getElementById('npw').value='';load()}).catch(function(e){btn.disabled=false;var c=e&&e.code;nm(c==='auth/admin-restricted-operation'||c==='auth/operation-not-allowed'?'Firebase tiene bloqueados los registros: actívalos en Authentication → Settings → User actions':'Error: '+(c||(e&&e.message)));load()})
+    return sec.auth().createUserWithEmailAndPassword(em,pw).then(function(c){return c.user.sendEmailVerification().catch(function(){})}).then(function(){return sec.auth().signOut()}).then(function(){return 'ok'}).catch(function(e){if(e&&e.code==='auth/email-already-in-use')return 'existia';return db2.doc('staff/'+em).delete().then(function(){throw e})})
+   }).then(function(r){btn.disabled=false;nm(r==='existia'?'Esa cuenta ya existía. Para entrar, la persona debe verificar su correo (enlace enviado o «Olvidé mi contraseña»).':'Usuario creado. Entrégale su correo y la contraseña temporal. Debe abrir el correo de verificación que recibió antes de entrar.',1);document.getElementById('nem').value='';document.getElementById('npw').value='';load()}).catch(function(e){btn.disabled=false;var c=e&&e.code;nm(c==='auth/admin-restricted-operation'||c==='auth/operation-not-allowed'?'Firebase tiene bloqueados los registros: actívalos en Authentication → Settings → User actions':'Error: '+(c||(e&&e.message)));load()})
   }
  }).catch(function(e){var x=document.getElementById('stfadm');if(x){x.innerHTML='<div style="font-size:13px;color:#e5b84b;margin:0 0 12px"></div>';x.firstChild.textContent='No se pudo leer tu rol: '+((e&&(e.code||e.message))||'error')+'. Revisa las reglas de Firestore.'}});
  return}
@@ -208,7 +208,7 @@ document.getElementById('stfgo').onclick=function(){
  var em=document.getElementById('stfem').value.trim().toLowerCase(),pw=document.getElementById('stfpw').value;
  if(!em||!pw){msg('Escribe correo y contraseña');return}
  var b=this;b.disabled=true;msg('Entrando…',1);
- au.signInWithEmailAndPassword(em,pw).then(function(){location.reload()}).catch(function(e){b.disabled=false;var c=e&&e.code;msg(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email'?'Correo o contraseña incorrectos':c==='auth/too-many-requests'?'Demasiados intentos, espera unos minutos':'Error: '+(c||(e&&e.message)))})};
+ au.signInWithEmailAndPassword(em,pw).then(function(cr){if(cr.user&&!cr.user.emailVerified){return cr.user.sendEmailVerification().catch(function(){}).then(function(){return au.signOut()}).then(function(){return au.signInAnonymously()}).catch(function(){}).then(function(){b.disabled=false;msg('Verifica tu correo: te enviamos un enlace. Ábrelo y vuelve a entrar (si no llega, usa «Olvidé mi contraseña»).',1)})}location.reload()}).catch(function(e){b.disabled=false;var c=e&&e.code;msg(c==='auth/invalid-credential'||c==='auth/wrong-password'||c==='auth/user-not-found'||c==='auth/invalid-email'?'Correo o contraseña incorrectos':c==='auth/too-many-requests'?'Demasiados intentos, espera unos minutos':'Error: '+(c||(e&&e.message)))})};
 document.getElementById('stfrs').onclick=function(){
  var em=document.getElementById('stfem').value.trim().toLowerCase();
  if(!em){msg('Escribe tu correo arriba y vuelve a tocar');return}
@@ -867,6 +867,7 @@ try{
     firebase.auth().onAuthStateChanged(function(u2){if(started&&!u2){firebase.auth().signInAnonymously().then(function(){location.reload()}).catch(function(){})}})}
   firebase.auth().onAuthStateChanged(function(u){
     if(started)return;started=true;
+    if(u&&!u.isAnonymous&&!u.emailVerified){firebase.auth().signOut().catch(function(){}).then(function(){try{window.__SB.msg='Correo sin verificar: usa «Olvidé mi contraseña» o abre el enlace que te enviamos'}catch(e){}var fin0=function(){clearTimeout(to);status((window.__SB&&window.__SB.msg)||'Acceso del personal');go()};try{window.__SB.client(null).then(fin0,fin0)}catch(e){fin0()}});return}
     if(!u||u.isAnonymous){var fin=function(){clearTimeout(to);status((window.__SB&&window.__SB.msg)||'Acceso del personal');go()};try{window.__SB.client(u).then(fin,fin)}catch(e){fin()}return}
     db=firebase.firestore();
     db.collection('kv').get().then(function(snap){
