@@ -3666,6 +3666,9 @@ var _cx9=cfgExtra;cfgExtra=function(){_cx9();var a=$('aper');if(!a||$('ce1')||!a
 var FG=null;
 function fgRender(m){var box=$(m==='A'?'fgAp':'fgGp');if(box.innerHTML){box.innerHTML='';return}FG={m:m,box:box};
   box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><div class="hint">Te enviaremos un código de validación al correo registrado.</div><label>'+(m==='A'?'Usuario (alias)':'Usuario administrador')+'</label><input id="fgu" autocomplete="off"><label>Correo registrado</label><input id="fge" type="email" autocomplete="off"><button type="button" class="main" id="fg1" style="margin-top:8px">Enviar código al correo</button><div class="err" id="fgm"></div><div id="fgs2"></div></div>'}
+function fgMail(para,code){var CF=window.SIGMA_DRIVE||{};
+  if(!(CF.url&&CF.token&&String(CF.url).indexOf('https://script.google.com/')===0&&String(CF.token).indexOf('CAMBIAR')<0))return Promise.resolve(false);
+  return fetch(CF.url,{method:'POST',body:JSON.stringify({token:CF.token,accion:'codigo',para:para,codigo:code})}).then(function(r){return r.text()}).then(function(t){var j=JSON.parse(t);return !!(j&&j.ok)}).catch(function(){return false})}
 function fgSend(){var u=$('fgu').value.trim(),em=$('fge').value.trim().toLowerCase(),er=$('fgm'),reg='';
   if(!u||!okMail(em)){er.textContent='Completa usuario y correo válido';return}
   if(FG.m==='A'){var t=getT().filter(function(x){return norm(x.alias)===norm(u)})[0];reg=t&&(t.correo||t.email)?(t.correo||t.email).toLowerCase():''}else reg=(cfgE().email||'').toLowerCase();
@@ -3673,8 +3676,9 @@ function fgSend(){var u=$('fgu').value.trim(),em=$('fge').value.trim().toLowerCa
   if(reg!==em||(FG.m==='A'&&!getT().some(function(x){return norm(x.alias)===norm(u)}))){er.textContent='Los datos no coinciden con los registrados';return}
   var code=String(Math.floor(100000+Math.random()*900000));
   sha(code+':'+norm(u)).then(function(h){FG.h=h;FG.u=u;FG.exp=Date.now()+9e5;FG.n=0;
-    omail(reg,'','Código de validación · Sigma Tattoo Studio','Tu código para restablecer la clave es: '+code+'\n\nVence en 15 minutos. Si no lo solicitaste, ignora este mensaje.');
-    er.textContent='';$('fgs2').innerHTML='<div class="hint">Se abrió un correo con tu código. Envíalo a tu casilla, ábrelo y escribe el código aquí.</div><label>Código recibido</label><input id="fgc" inputmode="numeric" maxlength="6"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg2" style="margin-top:8px">Cambiar clave</button>';try{scanEye()}catch(x){}})}
+    var _fa='Código de validación · Sigma Tattoo Studio',_fb='Tu código para restablecer la clave es: '+code+'\n\nVence en 15 minutos. Si no lo solicitaste, ignora este mensaje.';
+    fgMail(reg,code).then(function(ok){if(!ok){omail(reg,'',_fa,_fb);var hh=document.getElementById('fgh');if(hh)hh.textContent='No se pudo enviar automáticamente: se abrió tu correo. Envíalo a tu casilla, ábrelo y escribe el código aquí.'}});
+    er.textContent='';$('fgs2').innerHTML='<div class="hint" id="fgh">Te enviamos un código a tu correo. Revisa tu bandeja de entrada (y spam) y escríbelo aquí.</div><label>Código recibido</label><input id="fgc" inputmode="numeric" maxlength="6"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg2" style="margin-top:8px">Cambiar clave</button>';try{scanEye()}catch(x){}})}
 function fgDo(){var er=$('fgm'),c=$('fgc').value.trim(),p1=$('fgp1').value,p2=$('fgp2').value;
   if(!FG||!FG.h||Date.now()>FG.exp){er.textContent='El código venció: solicita uno nuevo';return}if(FG.n>=5){er.textContent='Demasiados intentos: solicita un código nuevo';return}
   if(p1.length<6||p1!==p2){er.textContent='La clave debe tener mínimo 6 caracteres y coincidir';return}
