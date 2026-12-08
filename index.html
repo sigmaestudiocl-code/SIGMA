@@ -4888,5 +4888,34 @@ function fx(n){var t=n.data,f=document.createDocumentFragment(),l=0,m;RE.lastInd
 function sc(r){if(!r)return;if(r.nodeType===3){if(r.parentNode&&!SK[r.parentNode.nodeName]){RE.lastIndex=0;if(RE.test(r.data))fx(r)}return}if(r.nodeType!==1||SK[r.nodeName])return;var w=document.createTreeWalker(r,4,null),a=[],x;while((x=w.nextNode())){if(x.parentNode&&SK[x.parentNode.nodeName])continue;RE.lastIndex=0;if(RE.test(x.data))a.push(x)}a.forEach(fx)}
 function go(){sc(document.body);new MutationObserver(function(ms){ms.forEach(function(m){if(m.type==='characterData')sc(m.target);else m.addedNodes.forEach(sc)})}).observe(document.body,{childList:true,subtree:true,characterData:true})}
 if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();</script>
+<script>
+/* Formato oración: primera letra en mayúscula en campos de texto ingresados manualmente */
+(function(){
+  var SKIP_ID=/^(rut|ndoc|rdoc|trut|rv-rut|cu-r|cdoc|dtr|pvr|cqd|pan-lote|vcod|fnac|cpx|fgc|ec-i|tig|cqc|ausr|usr|oali|wpu|wpc|sec-u|cu-u|fgu|talias|npw|rstt|pvm|pvt|dte|rbus|cdb-q|dtq|ivq|ivu)$/;
+  var SKIP_CLS=/(^|\s)(ag-d|ag-ct|e-r|e-i)(\s|$)/;
+  function skip(el){
+    var t=(el.type||'text').toLowerCase();
+    if(el.tagName==='INPUT'&&t!=='text'&&t!=='search')return true;
+    if(el.readOnly||el.disabled)return true;
+    if(SKIP_ID.test(el.id||'')||SKIP_CLS.test(el.className||''))return true;
+    var ac=(el.getAttribute('autocapitalize')||'').toLowerCase();if(ac==='off'||ac==='characters')return true;
+    var au=(el.getAttribute('autocomplete')||'').toLowerCase();if(/username|password|email|tel|postal|bday|url/.test(au))return true;
+    var ph=el.getAttribute('placeholder')||'';if(/@|buscar|12\.345|dd\/mm/i.test(ph))return true;
+    return false;
+  }
+  function fix(e){
+    var el=e.target;if(!el||(el.tagName!=='INPUT'&&el.tagName!=='TEXTAREA')||e.isComposing||skip(el))return;
+    var v=el.value;if(!v)return;
+    var m=v.match(/^(\s*)(\S)/);if(!m)return;
+    var c=m[2],u=c.toUpperCase();if(c===u||c.toLowerCase()===u)return;
+    if(/^(https?:\/\/|www\.)/i.test(v.trim())||/^[^\s@]+@[^\s@]+/.test(v.trim()))return;
+    var a=el.selectionStart,b=el.selectionEnd;
+    el.value=m[1]+u+v.slice(m[1].length+1);
+    try{el.setSelectionRange(a,b)}catch(x){}
+  }
+  document.addEventListener('input',fix,true);
+  document.addEventListener('blur',fix,true);
+})();
+</script>
 </body>
 </html>
