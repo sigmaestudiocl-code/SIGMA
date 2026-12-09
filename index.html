@@ -735,7 +735,8 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 </form>
 <div id="panel" class="hide">
 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><small style="color:var(--mut)">Sesión: ADMIN</small><button type="button" class="sm" id="salir">Cerrar sesión</button></div>
-<div class='tabs'><button type='button' id='at-rec' class='on'>Recepción</button><button type='button' id='at-cli'>Clientes</button><button type='button' id='at-tat'>Tatuadores</button><button type='button' id='at-spt'>Spots</button><button type='button' id='at-con'>Contab.</button><button type='button' id='at-ag'>Agenda</button><button type='button' id='at-cfg'>Config.</button></div>
+<div class='tabs'><button type='button' id='at-dash'>Panel</button><button type='button' id='at-rec' class='on'>Recepción</button><button type='button' id='at-cli'>Clientes</button><button type='button' id='at-tat'>Tatuadores</button><button type='button' id='at-spt'>Spots</button><button type='button' id='at-con'>Contab.</button><button type='button' id='at-ag'>Agenda</button><button type='button' id='at-cfg'>Config.</button></div>
+<div id='adash' class='hide'></div>
 <div id='arec'>
 <div id='rlist'><div class='tat'><b>Verificar documento</b><div class='hint'>Ingresa el código de verificación que figura en el comprobante.</div><input id='vcod' autocomplete='off' autocapitalize='characters' placeholder='SG-XXXXX-XXXXX'><button type='button' class='main' id='vcb' style='margin-top:8px;padding:10px'>Verificar</button><div id='vres' style='margin-top:8px;font-size:14px'></div></div><select id='rfil'><option value='todos'>Todos: pendientes y completados</option><option value='pendiente_admin'>Por recibir</option><option value='devuelto'>Devueltos al tatuador</option><option value='archivo'>Archivo (aprobados)</option></select><input id='rbus' class='hide' placeholder='Buscar por folio, nombre o RUT' autocomplete='off' style='margin-bottom:6px'><div id='rl'></div></div>
 <div id='rev' class='hide'></div>
@@ -2709,11 +2710,11 @@ $('ccsv').addEventListener('click',function(){
 });
 function admTab(t){
   if(t!=='spt'&&Object.keys(PEND).length){PEND={};pendBar()}
-  var map={rec:'arec',cli:'acdb',tat:'atat',spt:'aspt',con:'acon',ag:'aagd',cfg:'acfg'};
+  var map={dash:'adash',rec:'arec',cli:'acdb',tat:'atat',spt:'aspt',con:'acon',ag:'aagd',cfg:'acfg'};
   Object.keys(map).forEach(function(k){$(map[k]).classList.toggle('hide',k!==t);$('at-'+k).classList.toggle('on',k===t)});
-  if(t==='spt')spots();if(t==='con')conta();if(t==='ag')agAdm();if(t==='cli')cdbRender();if(t==='cfg')wipeRender();
+  if(t==='dash')dashR();if(t==='spt')spots();if(t==='con')conta();if(t==='ag')agAdm();if(t==='cli')cdbRender();if(t==='cfg')wipeRender();
 }
-['rec','cli','tat','spt','con','ag','cfg'].forEach(function(k){$('at-'+k).addEventListener('click',function(){admTab(k)})});
+['dash','rec','cli','tat','spt','con','ag','cfg'].forEach(function(k){$('at-'+k).addEventListener('click',function(){admTab(k)})});
 
 // ---- Administración: base de datos de clientes ----
 (function(){var s=document.createElement('style');s.textContent='#panel .tabs{flex-wrap:wrap}#panel .tabs button{flex:1 1 28%}.cdb{cursor:pointer}.cdb .dt{display:none;margin-top:8px;font-size:13px;line-height:1.6}.cdb.open .dt{display:block}.low{color:var(--ac);font-weight:600;font-size:12px}';document.head.appendChild(s)})();
@@ -4915,6 +4916,91 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
   }
   document.addEventListener('input',fix,true);
   document.addEventListener('blur',fix,true);
+})();
+</script>
+<script>
+/* Panel de administración: métricas financieras, clientes por día y pendientes / mejoras */
+(function(){
+  var DM=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  function pm(m,d){var a=m.split('-'),x=new Date(+a[0],+a[1]-1+d,1);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)}
+  function tot(a,f){return a.reduce(function(s,x){return s+(f?f(x):x)},0)}
+  function pct(a,b){return b?Math.round((a-b)/b*100):null}
+  function dl(a,b){var p=pct(a,b);if(p===null)return '<span class="st">sin base previa</span>';return '<span style="color:'+(p>=0?'var(--ok)':'var(--ac)')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'% vs mes anterior</span>'}
+  function kpi(t,v,sub){return '<div class="tat" style="margin:0;padding:12px"><div class="st">'+t+'</div><div style="font-size:20px;font-weight:700;margin:2px 0">'+v+'</div><div class="st" style="font-size:12px">'+(sub||'')+'</div></div>'}
+  function bars(vals,labels,hi){var mx=Math.max.apply(null,vals.concat([1]));return '<div style="display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:8px">'+vals.map(function(v,i){return '<div title="'+labels[i]+': '+v+'" style="flex:1;min-width:2px;height:'+Math.max(v?6:2,Math.round(v/mx*70))+'px;background:'+(i===hi?'var(--ac)':'var(--ok)')+';opacity:'+(v?1:.25)+';border-radius:2px"></div>'}).join('')+'</div>'}
+  function sec(t,b){return '<div class="tat" style="margin-top:12px"><b>'+t+'</b>'+b+'</div>'}
+  window.dashR=function(){
+    var el=$('adash');if(!el)return;
+    try{
+      var inp=$('dmes'),m=inp&&inp.value||ym(Date.now()),pv=pm(m,-1),hs=hoyF();
+      var mv=movs(m),mp=movs(pv);
+      var ing=tot(mv.filter(function(x){return x.tipo==='ing'}),function(x){return x.monto}),egr=tot(mv.filter(function(x){return x.tipo==='egr'}),function(x){return x.monto});
+      var ingP=tot(mp.filter(function(x){return x.tipo==='ing'}),function(x){return x.monto}),egrP=tot(mp.filter(function(x){return x.tipo==='egr'}),function(x){return x.monto});
+      var res=ing-egr,mg=ing?Math.round(res/ing*100):null;
+      // Egresos por categoría
+      var ec={};mv.filter(function(x){return x.tipo==='egr'}).forEach(function(x){ec[x.cat]=(ec[x.cat]||0)+x.monto});
+      var ecK=Object.keys(ec).sort(function(a,b){return ec[b]-ec[a]}).slice(0,5);
+      // Spots
+      var CB=ld('cobros','[]').filter(function(c){return c.mes===m}),cbP=CB.filter(function(c){return c.pagado}),cbN=CB.filter(function(c){return !c.pagado});
+      var cbMonto=function(c){return c.monto||(typeof neto==='function'?neto(c):c.tarifa||0)};
+      var tasa=CB.length?Math.round(cbP.length/CB.length*100):null;
+      // Agenda / clientes
+      var ev=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.cli&&!e.penal});
+      var evM=ev.filter(function(e){return (e.fecha||'').slice(0,7)===m}),evP=ev.filter(function(e){return (e.fecha||'').slice(0,7)===pv});
+      var uni=function(a){var o={};a.forEach(function(e){o[e.cli]=1});return Object.keys(o).length};
+      var nd=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),porDia=[],lab=[];
+      for(var d=1;d<=nd;d++){var f=m+'-'+('0'+d).slice(-2);lab.push(d+' · '+DM[new Date(f+'T12:00:00').getDay()]);porDia.push(evM.filter(function(e){return e.fecha===f}).length)}
+      var dsem=[0,0,0,0,0,0,0],dcnt=[0,0,0,0,0,0,0];
+      porDia.forEach(function(n,i){var w=new Date(m+'-'+('0'+(i+1)).slice(-2)+'T12:00:00').getDay();dsem[w]+=n;dcnt[w]++});
+      var dprom=dsem.map(function(n,i){return dcnt[i]?+(n/dcnt[i]).toFixed(1):0});
+      var diasAct=porDia.filter(function(n){return n>0}).length,hoyI=(hs.slice(0,7)===m)?(+hs.slice(8,10)-1):-1;
+      var tkt=evM.length?Math.round(tot(evM,function(e){return e.total||0})/evM.length):0;
+      var estPag=tot(TC().filter(estC),function(c){return tot((c.pagos||[]).filter(function(p){return p.f.slice(0,7)===m}),function(p){return p.m})});
+      // Clientes base
+      var bd=bdClientes(),nuevos=bd.filter(function(o){return (o.d.creado||'').slice(0,7)===m}).length,recur=bd.filter(function(o){return o.n>1}).length;
+      // Pendientes / mejoras
+      var P=[],add=function(sv,t,d){P.push({sv:sv,t:t,d:d})};
+      if(cbN.length)add(1,'Spots sin pagar ('+cbN.length+')',cbN.map(function(c){return esc(c.alias)}).join(', ')+' · '+clp(tot(cbN,cbMonto))+' por cobrar');
+      var kitP=ld('cobros','[]').filter(function(c){return c.pagado&&(c.kit||[]).some(function(k){return !k.e})});
+      if(kitP.length)add(2,'Kits pendientes de entrega ('+kitP.length+')',kitP.slice(0,6).map(function(c){return esc(c.alias)+' · '+esc(c.mes)}).join(', '));
+      var saldos=TC().filter(function(c){return tsal(c)>0});
+      var sp=saldos.filter(function(c){var e=AGL().filter(function(x){return 'm'+x.id===c.id})[0];return e&&e.fecha<hs});
+      if(sp.length)add(1,'Saldos de tatuajes por cobrar ('+sp.length+')',clp(tot(sp,tsal))+' en citas ya realizadas');
+      var I=ld('inv','[]'),lo=I.filter(function(x){return x.min>0&&x.st<=x.min});
+      if(lo.length)add(1,'Inventario bajo el mínimo ('+lo.length+')',lo.slice(0,6).map(function(x){return esc(x.n||x.nombre||'ítem')}).join(', ')+(lo.length>6?'…':''));
+      var sc=clientes().filter(function(c){return !c.consentimiento});
+      if(sc.length)add(2,'Fichas sin consentimiento firmado ('+sc.length+')','Completa o archiva las fichas en curso.');
+      if(egr>ing&&egr>0)add(1,'Egresos superan ingresos este mes','Resultado '+clp(res)+'. Revisa categorías de mayor gasto.');
+      var p=pct(ing,ingP);if(p!==null&&p<=-15)add(2,'Ingresos bajan '+Math.abs(p)+'% vs mes anterior','Evalúa promociones o más horas disponibles.');
+      var sd2=mv.filter(function(x){return x.tipo==='egr'&&!x.doc&&!x.auto}).length;
+      if(sd2)add(3,'Egresos sin documento ('+sd2+')','Registra boleta/factura para respaldo contable.');
+      var sm=mv.filter(function(x){return !x.medio}).length;
+      if(sm)add(3,'Movimientos sin medio de pago ('+sm+')','Dificulta el cuadre de caja.');
+      var inc=bd.filter(function(o){return !o.d.telefono&&!o.d.correo}).length;
+      if(inc)add(3,'Clientes sin teléfono ni correo ('+inc+')','Sin contacto no se pueden enviar recordatorios ni fidelizar.');
+      var prox=ev.filter(function(e){return e.fecha>=hs&&new Date(e.fecha+'T12:00:00')-new Date(hs+'T12:00:00')<=7*864e5}).length;
+      if(!prox)add(2,'Sin citas en los próximos 7 días','Activa promociones o contacta clientes recurrentes.');
+      var mn=dprom.indexOf(Math.min.apply(null,dprom.filter(function(_,i){return dcnt[i]})));if(evM.length>=5&&mn>-1)add(3,'Día más flojo: '+DM[mn],'Promedio '+dprom[mn]+' citas. Oportunidad para promoción.');
+      var rec=bd.length?Math.round(recur/bd.length*100):0;if(bd.length>=5&&rec<25)add(3,'Baja recurrencia de clientes ('+rec+'%)','Seguimiento post tatuaje y descuento por segunda sesión.');
+      P.sort(function(a,b){return a.sv-b.sv});
+      var col={1:'var(--ac)',2:'#e6a23c',3:'var(--ok)'},nom={1:'Urgente',2:'Atención',3:'Mejora'};
+      var h='<div class="tat" style="margin-top:0"><label for="dmes" style="margin-top:0">Mes</label><input type="month" id="dmes" value="'+m+'"></div>'+
+      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+
+      kpi('Ingresos',clp(ing),dl(ing,ingP))+kpi('Egresos',clp(egr),dl(egr,egrP))+
+      kpi('Resultado',(res<0?'-':'')+clp(Math.abs(res)),'Margen '+(mg===null?'—':mg+'%'))+
+      kpi('Cobranza de spots',tasa===null?'—':tasa+'%',cbP.length+' de '+CB.length+' pagados')+
+      kpi('Citas del mes',evM.length,dl(evM.length,evP.length))+kpi('Clientes únicos',uni(evM),'Nuevos en el mes: '+nuevos)+
+      kpi('Prom. por día activo',diasAct?(evM.length/diasAct).toFixed(1):'0','Días con citas: '+diasAct)+kpi('Ticket promedio',clp(tkt),'Tatuajes cobrados estudio: '+clp(estPag))+
+      '</div>'+
+      sec('Clientes por día','<div class="st">Cantidad de citas de tatuaje cada día del mes</div>'+bars(porDia,lab,hoyI)+'<div class="st" style="display:flex;justify-content:space-between"><span>1</span><span>'+nd+'</span></div>')+
+      sec('Promedio por día de la semana','<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center">'+[1,2,3,4,5,6,0].map(function(i){return '<div><div class="st">'+DM[i]+'</div><b>'+dprom[i]+'</b></div>'}).join('')+'</div>')+
+      sec('Principales egresos','<div style="margin-top:6px">'+(ecK.map(function(k){var w=egr?Math.round(ec[k]/egr*100):0;return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>'+esc(k)+'</span><span>'+clp(ec[k])+' · '+w+'%</span></div><div style="height:6px;background:var(--bd);border-radius:3px"><div style="height:6px;width:'+w+'%;background:var(--ac);border-radius:3px"></div></div></div>'}).join('')||'<div class="hint">Sin egresos este mes.</div>')+'</div>')+
+      sec('Base de clientes','<div class="st" style="margin-top:6px">Total: <b>'+bd.length+'</b> · Recurrentes: <b>'+recur+'</b> ('+rec+'%) · Nuevos este mes: <b>'+nuevos+'</b></div>')+
+      sec('Pendientes y áreas de mejora ('+P.length+')',(P.map(function(x){return '<div style="border-left:3px solid '+col[x.sv]+';padding:4px 0 4px 10px;margin:8px 0"><div><b>'+x.t+'</b> <span class="st" style="color:'+col[x.sv]+'">'+nom[x.sv]+'</span></div><div class="st">'+x.d+'</div></div>'}).join('')||'<div class="hint" style="margin-top:6px">Todo al día. Sin pendientes detectados.</div>'));
+      el.innerHTML=h;
+    }catch(e){el.innerHTML='<div class="err">No se pudo calcular el panel: '+esc(e.message||'')+'</div>'}
+  };
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='dmes')dashR()});
 })();
 </script>
 </body>
