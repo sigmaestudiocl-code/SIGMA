@@ -4919,88 +4919,132 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 })();
 </script>
 <script>
-/* Panel de administración: métricas financieras, clientes por día y pendientes / mejoras */
+/* Panel de administración: métricas, clientes por día y pendientes (cada ítem abre su detalle y acceso directo) */
 (function(){
-  var DM=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  var DM=['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'],MS=null,VW=null;
   function pm(m,d){var a=m.split('-'),x=new Date(+a[0],+a[1]-1+d,1);return x.getFullYear()+'-'+('0'+(x.getMonth()+1)).slice(-2)}
   function tot(a,f){return a.reduce(function(s,x){return s+(f?f(x):x)},0)}
   function pct(a,b){return b?Math.round((a-b)/b*100):null}
   function dl(a,b){var p=pct(a,b);if(p===null)return '<span class="st">sin base previa</span>';return '<span style="color:'+(p>=0?'var(--ok)':'var(--ac)')+'">'+(p>=0?'▲ ':'▼ ')+Math.abs(p)+'% vs mes anterior</span>'}
-  function kpi(t,v,sub){return '<div class="tat" style="margin:0;padding:12px"><div class="st">'+t+'</div><div style="font-size:20px;font-weight:700;margin:2px 0">'+v+'</div><div class="st" style="font-size:12px">'+(sub||'')+'</div></div>'}
-  function bars(vals,labels,hi){var mx=Math.max.apply(null,vals.concat([1]));return '<div style="display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:8px">'+vals.map(function(v,i){return '<div title="'+labels[i]+': '+v+'" style="flex:1;min-width:2px;height:'+Math.max(v?6:2,Math.round(v/mx*70))+'px;background:'+(i===hi?'var(--ac)':'var(--ok)')+';opacity:'+(v?1:.25)+';border-radius:2px"></div>'}).join('')+'</div>'}
+  function dk(k,inner,st){return '<div class="dk" data-d="'+k+'" role="button" tabindex="0" style="cursor:pointer;'+(st||'')+'">'+inner+'</div>'}
+  function kpi(k,t,v,sub){return dk(k,'<div class="st">'+t+' ›</div><div style="font-size:20px;font-weight:700;margin:2px 0">'+v+'</div><div class="st" style="font-size:12px">'+(sub||'')+'</div>','border:1px solid var(--bd);border-radius:12px;padding:12px')}
   function sec(t,b){return '<div class="tat" style="margin-top:12px"><b>'+t+'</b>'+b+'</div>'}
+  function who(e){var c=e.cli&&cliRec(e.cli);return esc(e.nombre||(c&&c.nombre)||e.titulo||e.cli||'Sin nombre')}
+  function D(m){
+    var pv=pm(m,-1),hs=hoyF(),o={m:m,pv:pv,hs:hs};
+    o.mv=movs(m);var mp=movs(pv);
+    var S=function(a,t){return tot(a.filter(function(x){return x.tipo===t}),function(x){return x.monto})};
+    o.ing=S(o.mv,'ing');o.egr=S(o.mv,'egr');o.ingP=S(mp,'ing');o.egrP=S(mp,'egr');o.res=o.ing-o.egr;o.mg=o.ing?Math.round(o.res/o.ing*100):null;
+    o.ec={};o.mv.filter(function(x){return x.tipo==='egr'}).forEach(function(x){o.ec[x.cat]=(o.ec[x.cat]||0)+x.monto});
+    o.CB=ld('cobros','[]').filter(function(c){return c.mes===m});o.cbP=o.CB.filter(function(c){return c.pagado});o.cbN=o.CB.filter(function(c){return !c.pagado});
+    o.cbM=function(c){return c.monto||(typeof neto==='function'?neto(c):c.tarifa||0)};
+    o.tasa=o.CB.length?Math.round(o.cbP.length/o.CB.length*100):null;
+    o.ev=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.cli&&!e.penal});
+    o.evM=o.ev.filter(function(e){return (e.fecha||'').slice(0,7)===m});o.evP=o.ev.filter(function(e){return (e.fecha||'').slice(0,7)===pv});
+    o.nd=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate();o.porDia=[];o.lab=[];o.fd=[];
+    for(var d=1;d<=o.nd;d++){var f=m+'-'+('0'+d).slice(-2);o.fd.push(f);o.lab.push(d+' · '+DM[new Date(f+'T12:00:00').getDay()]);o.porDia.push(o.evM.filter(function(e){return e.fecha===f}).length)}
+    o.dsem=[0,0,0,0,0,0,0];o.dcnt=[0,0,0,0,0,0,0];
+    o.porDia.forEach(function(n,i){var w=new Date(o.fd[i]+'T12:00:00').getDay();o.dsem[w]+=n;o.dcnt[w]++});
+    o.dprom=o.dsem.map(function(n,i){return o.dcnt[i]?+(n/o.dcnt[i]).toFixed(1):0});
+    o.diasAct=o.porDia.filter(function(n){return n>0}).length;o.hoyI=(hs.slice(0,7)===m)?(+hs.slice(8,10)-1):-1;
+    o.tkt=o.evM.length?Math.round(tot(o.evM,function(e){return e.total||0})/o.evM.length):0;
+    o.estPag=tot(TC().filter(estC),function(c){return tot((c.pagos||[]).filter(function(p){return p.f.slice(0,7)===m}),function(p){return p.m})});
+    o.bd=bdClientes();o.nuevos=o.bd.filter(function(x){return (x.d.creado||'').slice(0,7)===m});o.recur=o.bd.filter(function(x){return x.n>1}).length;
+    o.kitP=ld('cobros','[]').filter(function(c){return c.pagado&&(c.kit||[]).some(function(k){return !k.e})});
+    o.sp=TC().filter(function(c){return tsal(c)>0}).filter(function(c){var e=AGL().filter(function(x){return 'm'+x.id===c.id})[0];return e&&e.fecha<hs});
+    o.lo=ld('inv','[]').filter(function(x){return x.min>0&&x.st<=x.min});
+    o.sc=clientes().filter(function(c){return !c.consentimiento});
+    o.sdoc=o.mv.filter(function(x){return x.tipo==='egr'&&!x.doc&&!x.auto});o.smed=o.mv.filter(function(x){return !x.medio});
+    o.inc=o.bd.filter(function(x){return !x.d.telefono&&!x.d.correo});
+    o.prox=o.ev.filter(function(e){return e.fecha>=hs&&new Date(e.fecha+'T12:00:00')-new Date(hs+'T12:00:00')<=7*864e5});
+    return o;
+  }
+  function pend(o){
+    var P=[],add=function(sv,k,t,d){P.push({sv:sv,k:k,t:t,d:d})};
+    if(o.cbN.length)add(1,'spots','Spots sin pagar ('+o.cbN.length+')',o.cbN.map(function(c){return esc(c.alias)}).join(', ')+' · '+clp(tot(o.cbN,o.cbM))+' por cobrar');
+    if(o.sp.length)add(1,'saldos','Saldos de tatuajes por cobrar ('+o.sp.length+')',clp(tot(o.sp,tsal))+' en citas ya realizadas');
+    if(o.lo.length)add(1,'inv','Inventario bajo el mínimo ('+o.lo.length+')',o.lo.slice(0,6).map(function(x){return esc(x.n||x.nombre||'ítem')}).join(', ')+(o.lo.length>6?'…':''));
+    if(o.egr>o.ing&&o.egr>0)add(1,'egr','Egresos superan ingresos este mes','Resultado '+clp(o.res)+'. Revisa categorías de mayor gasto.');
+    if(o.kitP.length)add(2,'kits','Kits pendientes de entrega ('+o.kitP.length+')',o.kitP.slice(0,6).map(function(c){return esc(c.alias)+' · '+esc(c.mes)}).join(', '));
+    if(o.sc.length)add(2,'sinCons','Fichas sin consentimiento firmado ('+o.sc.length+')','Completa o archiva las fichas en curso.');
+    var p=pct(o.ing,o.ingP);if(p!==null&&p<=-15)add(2,'ing','Ingresos bajan '+Math.abs(p)+'% vs mes anterior','Evalúa promociones o más horas disponibles.');
+    if(!o.prox.length)add(2,'ag','Sin citas en los próximos 7 días','Activa promociones o contacta clientes recurrentes.');
+    if(o.sdoc.length)add(3,'sinDoc','Egresos sin documento ('+o.sdoc.length+')','Registra boleta/factura para respaldo contable.');
+    if(o.smed.length)add(3,'sinMedio','Movimientos sin medio de pago ('+o.smed.length+')','Dificulta el cuadre de caja.');
+    if(o.inc.length)add(3,'sinContacto','Clientes sin teléfono ni correo ('+o.inc.length+')','Sin contacto no se pueden enviar recordatorios.');
+    var wk=o.dprom.filter(function(_,i){return o.dcnt[i]}),mn=o.dprom.indexOf(Math.min.apply(null,wk));
+    if(o.evM.length>=5&&mn>-1)add(3,'ag','Día más flojo: '+DM[mn],'Promedio '+o.dprom[mn]+' citas. Oportunidad para promoción.');
+    var rec=o.bd.length?Math.round(o.recur/o.bd.length*100):0;
+    if(o.bd.length>=5&&rec<25)add(3,'cli','Baja recurrencia de clientes ('+rec+'%)','Seguimiento post tatuaje y descuento por segunda sesión.');
+    return P.sort(function(a,b){return a.sv-b.sv});
+  }
+  function main(o){
+    var ecK=Object.keys(o.ec).sort(function(a,b){return o.ec[b]-o.ec[a]}).slice(0,5),P=pend(o);
+    var col={1:'var(--ac)',2:'#e6a23c',3:'var(--ok)'},nom={1:'Urgente',2:'Atención',3:'Mejora'};
+    var bars='<div style="display:flex;align-items:flex-end;gap:2px;height:70px;margin-top:8px">'+o.porDia.map(function(v,i){var mx=Math.max.apply(null,o.porDia.concat([1]));return '<div class="dk" data-d="dia:'+o.fd[i]+'" title="'+o.lab[i]+': '+v+'" style="cursor:pointer;flex:1;min-width:2px;height:'+Math.max(v?6:4,Math.round(v/mx*70))+'px;background:'+(i===o.hoyI?'var(--ac)':'var(--ok)')+';opacity:'+(v?1:.25)+';border-radius:2px"></div>'}).join('')+'</div>';
+    return '<div class="tat" style="margin-top:0"><label for="dmes" style="margin-top:0">Mes</label><input type="month" id="dmes" value="'+o.m+'"></div><div class="hint" style="margin-top:8px">Toca cualquier indicador o pendiente para ver el detalle y atenderlo.</div>'+
+    '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px">'+
+    kpi('ing','Ingresos',clp(o.ing),dl(o.ing,o.ingP))+kpi('egr','Egresos',clp(o.egr),dl(o.egr,o.egrP))+
+    kpi('res','Resultado',(o.res<0?'-':'')+clp(Math.abs(o.res)),'Margen '+(o.mg===null?'—':o.mg+'%'))+
+    kpi('spots','Cobranza de spots',o.tasa===null?'—':o.tasa+'%',o.cbP.length+' de '+o.CB.length+' pagados')+
+    kpi('citas','Citas del mes',o.evM.length,dl(o.evM.length,o.evP.length))+kpi('uni','Clientes únicos',(function(){var u={};o.evM.forEach(function(e){u[e.cli]=1});return Object.keys(u).length})(),'Nuevos en el mes: '+o.nuevos.length)+
+    kpi('citas','Prom. por día activo',o.diasAct?(o.evM.length/o.diasAct).toFixed(1):'0','Días con citas: '+o.diasAct)+kpi('citas','Ticket promedio',clp(o.tkt),'Tatuajes cobrados estudio: '+clp(o.estPag))+'</div>'+
+    sec('Clientes por día','<div class="st">Toca una barra para ver las citas de ese día</div>'+bars+'<div class="st" style="display:flex;justify-content:space-between"><span>1</span><span>'+o.nd+'</span></div>')+
+    sec('Promedio por día de la semana','<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center">'+[1,2,3,4,5,6,0].map(function(i){return '<div><div class="st">'+DM[i]+'</div><b>'+o.dprom[i]+'</b></div>'}).join('')+'</div>')+
+    sec('Principales egresos','<div style="margin-top:6px">'+(ecK.map(function(k){var w=o.egr?Math.round(o.ec[k]/o.egr*100):0;return dk('egr','<div style="display:flex;justify-content:space-between"><span>'+esc(k)+' ›</span><span>'+clp(o.ec[k])+' · '+w+'%</span></div><div style="height:6px;background:var(--bd);border-radius:3px"><div style="height:6px;width:'+w+'%;background:var(--ac);border-radius:3px"></div></div>','margin:8px 0')}).join('')||'<div class="hint">Sin egresos este mes.</div>')+'</div>')+
+    sec('Base de clientes',dk('cli','<div class="st" style="margin-top:6px">Total: <b>'+o.bd.length+'</b> · Recurrentes: <b>'+o.recur+'</b> ('+(o.bd.length?Math.round(o.recur/o.bd.length*100):0)+'%) · Nuevos este mes: <b>'+o.nuevos.length+'</b> ›</div>'))+
+    sec('Pendientes y áreas de mejora ('+P.length+')',(P.map(function(x){return dk(x.k,'<div><b>'+x.t+'</b> <span class="st" style="color:'+col[x.sv]+'">'+nom[x.sv]+' ›</span></div><div class="st">'+x.d+'</div>','border-left:3px solid '+col[x.sv]+';padding:4px 0 4px 10px;margin:8px 0')}).join('')||'<div class="hint" style="margin-top:6px">Todo al día. Sin pendientes detectados.</div>'));
+  }
+  function row(t,d,r){return '<div style="border-bottom:1px solid var(--bd);padding:8px 0"><div style="display:flex;justify-content:space-between;gap:8px"><b>'+t+'</b><span>'+(r||'')+'</span></div><div class="st">'+(d||'')+'</div></div>'}
+  function citasL(a){return a.slice().sort(function(x,y){return (x.fecha+x.ini)<(y.fecha+y.ini)?-1:1}).map(function(e){return row(who(e),esc(e.fecha)+' · '+esc(e.ini||'')+'–'+esc(e.fin||'')+' · '+esc(e.owner||''),e.total?clp(e.total):'')}).join('')||'<div class="hint">Sin citas.</div>'}
+  function detail(k,o){
+    var T='',B='',go=null,gl='';
+    if(k==='citas'||k==='uni'){T='Citas de '+o.m+' ('+o.evM.length+')';B=citasL(o.evM);go='ag';gl='Abrir Agenda'}
+    else if(k.indexOf('dia:')===0){var f=k.slice(4),a=o.evM.filter(function(e){return e.fecha===f});T='Citas del '+f+' ('+a.length+')';B=citasL(a);go='ag';gl='Abrir Agenda'}
+    else if(k==='saldos'){T='Saldos de tatuajes por cobrar';B=o.sp.map(function(c){return row(esc(c.titulo||'Tatuaje'),esc(c.owner||''),clp(tsal(c)))}).join('');go='ag';gl='Abrir Agenda'}
+    else if(k==='spots'||k==='kits'){var l=k==='spots'?o.CB:o.kitP;T=k==='spots'?'Cobranza de spots · '+o.m:'Kits pendientes de entrega';B=l.map(function(c){return row(esc(c.alias),esc(c.mes)+(c.pagado?' · pagado':' · sin pagar')+(k==='kits'?' · '+c.kit.filter(function(x){return !x.e}).map(function(x){return esc(x.c)}).join(', '):''),clp(o.cbM(c)))}).join('')||'<div class="hint">Sin registros.</div>';go='spt';gl='Ir a Spots'}
+    else if(k==='inv'){T='Inventario bajo el mínimo';B=o.lo.map(function(x){return row(esc(x.n||x.nombre||'Ítem'),'Mínimo '+x.min,'Stock '+x.st)}).join('');go='inv';gl='Ir a Inventario'}
+    else if(k==='sinCons'){T='Fichas sin consentimiento';B=o.sc.map(function(c){return row(esc(c.nombre||''),esc(c.documento||'')+' · '+esc(c.artista||'-'),esc(c.folio||''))}).join('');go='cli';gl='Ir a Clientes'}
+    else if(k==='sinContacto'){T='Clientes sin contacto';B=o.inc.map(function(x){return row(esc(x.d.nombre||''),esc(x.d.documento||''))}).join('');go='cli';gl='Ir a Clientes'}
+    else if(k==='sinDoc'||k==='sinMedio'){var l2=k==='sinDoc'?o.sdoc:o.smed;T=k==='sinDoc'?'Egresos sin documento':'Movimientos sin medio de pago';B=l2.map(function(x){return row(esc(x.desc),esc(x.fecha)+' · '+esc(x.cat),clp(x.monto))}).join('');go='con:egr';gl='Ir a Contabilidad'}
+    else if(k==='cli'){T='Base de clientes';B=row('Total',o.bd.length+' clientes')+row('Recurrentes',o.recur+' con más de una ficha')+row('Nuevos en '+o.m,o.nuevos.map(function(x){return esc(x.d.nombre||'')}).join(', ')||'ninguno');go='cli';gl='Ir a Clientes'}
+    return {T:T,B:B,go:go,gl:gl};
+  }
+  function nav(g,o){
+    var m=o.m;
+    try{
+      if(g==='spt'){$('smes').value=m;admTab('spt')}
+      else if(g.indexOf('con')===0){$('cmes').value=m;try{cctab=g==='con:egr'?'egr':g==='con:ing'?'ing':''}catch(e){}admTab('con')}
+      else admTab(g);
+      window.scrollTo(0,0);
+    }catch(e){}
+  }
   window.dashR=function(){
     var el=$('adash');if(!el)return;
     try{
-      var inp=$('dmes'),m=inp&&inp.value||ym(Date.now()),pv=pm(m,-1),hs=hoyF();
-      var mv=movs(m),mp=movs(pv);
-      var ing=tot(mv.filter(function(x){return x.tipo==='ing'}),function(x){return x.monto}),egr=tot(mv.filter(function(x){return x.tipo==='egr'}),function(x){return x.monto});
-      var ingP=tot(mp.filter(function(x){return x.tipo==='ing'}),function(x){return x.monto}),egrP=tot(mp.filter(function(x){return x.tipo==='egr'}),function(x){return x.monto});
-      var res=ing-egr,mg=ing?Math.round(res/ing*100):null;
-      // Egresos por categoría
-      var ec={};mv.filter(function(x){return x.tipo==='egr'}).forEach(function(x){ec[x.cat]=(ec[x.cat]||0)+x.monto});
-      var ecK=Object.keys(ec).sort(function(a,b){return ec[b]-ec[a]}).slice(0,5);
-      // Spots
-      var CB=ld('cobros','[]').filter(function(c){return c.mes===m}),cbP=CB.filter(function(c){return c.pagado}),cbN=CB.filter(function(c){return !c.pagado});
-      var cbMonto=function(c){return c.monto||(typeof neto==='function'?neto(c):c.tarifa||0)};
-      var tasa=CB.length?Math.round(cbP.length/CB.length*100):null;
-      // Agenda / clientes
-      var ev=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.cli&&!e.penal});
-      var evM=ev.filter(function(e){return (e.fecha||'').slice(0,7)===m}),evP=ev.filter(function(e){return (e.fecha||'').slice(0,7)===pv});
-      var uni=function(a){var o={};a.forEach(function(e){o[e.cli]=1});return Object.keys(o).length};
-      var nd=new Date(+m.slice(0,4),+m.slice(5,7),0).getDate(),porDia=[],lab=[];
-      for(var d=1;d<=nd;d++){var f=m+'-'+('0'+d).slice(-2);lab.push(d+' · '+DM[new Date(f+'T12:00:00').getDay()]);porDia.push(evM.filter(function(e){return e.fecha===f}).length)}
-      var dsem=[0,0,0,0,0,0,0],dcnt=[0,0,0,0,0,0,0];
-      porDia.forEach(function(n,i){var w=new Date(m+'-'+('0'+(i+1)).slice(-2)+'T12:00:00').getDay();dsem[w]+=n;dcnt[w]++});
-      var dprom=dsem.map(function(n,i){return dcnt[i]?+(n/dcnt[i]).toFixed(1):0});
-      var diasAct=porDia.filter(function(n){return n>0}).length,hoyI=(hs.slice(0,7)===m)?(+hs.slice(8,10)-1):-1;
-      var tkt=evM.length?Math.round(tot(evM,function(e){return e.total||0})/evM.length):0;
-      var estPag=tot(TC().filter(estC),function(c){return tot((c.pagos||[]).filter(function(p){return p.f.slice(0,7)===m}),function(p){return p.m})});
-      // Clientes base
-      var bd=bdClientes(),nuevos=bd.filter(function(o){return (o.d.creado||'').slice(0,7)===m}).length,recur=bd.filter(function(o){return o.n>1}).length;
-      // Pendientes / mejoras
-      var P=[],add=function(sv,t,d){P.push({sv:sv,t:t,d:d})};
-      if(cbN.length)add(1,'Spots sin pagar ('+cbN.length+')',cbN.map(function(c){return esc(c.alias)}).join(', ')+' · '+clp(tot(cbN,cbMonto))+' por cobrar');
-      var kitP=ld('cobros','[]').filter(function(c){return c.pagado&&(c.kit||[]).some(function(k){return !k.e})});
-      if(kitP.length)add(2,'Kits pendientes de entrega ('+kitP.length+')',kitP.slice(0,6).map(function(c){return esc(c.alias)+' · '+esc(c.mes)}).join(', '));
-      var saldos=TC().filter(function(c){return tsal(c)>0});
-      var sp=saldos.filter(function(c){var e=AGL().filter(function(x){return 'm'+x.id===c.id})[0];return e&&e.fecha<hs});
-      if(sp.length)add(1,'Saldos de tatuajes por cobrar ('+sp.length+')',clp(tot(sp,tsal))+' en citas ya realizadas');
-      var I=ld('inv','[]'),lo=I.filter(function(x){return x.min>0&&x.st<=x.min});
-      if(lo.length)add(1,'Inventario bajo el mínimo ('+lo.length+')',lo.slice(0,6).map(function(x){return esc(x.n||x.nombre||'ítem')}).join(', ')+(lo.length>6?'…':''));
-      var sc=clientes().filter(function(c){return !c.consentimiento});
-      if(sc.length)add(2,'Fichas sin consentimiento firmado ('+sc.length+')','Completa o archiva las fichas en curso.');
-      if(egr>ing&&egr>0)add(1,'Egresos superan ingresos este mes','Resultado '+clp(res)+'. Revisa categorías de mayor gasto.');
-      var p=pct(ing,ingP);if(p!==null&&p<=-15)add(2,'Ingresos bajan '+Math.abs(p)+'% vs mes anterior','Evalúa promociones o más horas disponibles.');
-      var sd2=mv.filter(function(x){return x.tipo==='egr'&&!x.doc&&!x.auto}).length;
-      if(sd2)add(3,'Egresos sin documento ('+sd2+')','Registra boleta/factura para respaldo contable.');
-      var sm=mv.filter(function(x){return !x.medio}).length;
-      if(sm)add(3,'Movimientos sin medio de pago ('+sm+')','Dificulta el cuadre de caja.');
-      var inc=bd.filter(function(o){return !o.d.telefono&&!o.d.correo}).length;
-      if(inc)add(3,'Clientes sin teléfono ni correo ('+inc+')','Sin contacto no se pueden enviar recordatorios ni fidelizar.');
-      var prox=ev.filter(function(e){return e.fecha>=hs&&new Date(e.fecha+'T12:00:00')-new Date(hs+'T12:00:00')<=7*864e5}).length;
-      if(!prox)add(2,'Sin citas en los próximos 7 días','Activa promociones o contacta clientes recurrentes.');
-      var mn=dprom.indexOf(Math.min.apply(null,dprom.filter(function(_,i){return dcnt[i]})));if(evM.length>=5&&mn>-1)add(3,'Día más flojo: '+DM[mn],'Promedio '+dprom[mn]+' citas. Oportunidad para promoción.');
-      var rec=bd.length?Math.round(recur/bd.length*100):0;if(bd.length>=5&&rec<25)add(3,'Baja recurrencia de clientes ('+rec+'%)','Seguimiento post tatuaje y descuento por segunda sesión.');
-      P.sort(function(a,b){return a.sv-b.sv});
-      var col={1:'var(--ac)',2:'#e6a23c',3:'var(--ok)'},nom={1:'Urgente',2:'Atención',3:'Mejora'};
-      var h='<div class="tat" style="margin-top:0"><label for="dmes" style="margin-top:0">Mes</label><input type="month" id="dmes" value="'+m+'"></div>'+
-      '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px">'+
-      kpi('Ingresos',clp(ing),dl(ing,ingP))+kpi('Egresos',clp(egr),dl(egr,egrP))+
-      kpi('Resultado',(res<0?'-':'')+clp(Math.abs(res)),'Margen '+(mg===null?'—':mg+'%'))+
-      kpi('Cobranza de spots',tasa===null?'—':tasa+'%',cbP.length+' de '+CB.length+' pagados')+
-      kpi('Citas del mes',evM.length,dl(evM.length,evP.length))+kpi('Clientes únicos',uni(evM),'Nuevos en el mes: '+nuevos)+
-      kpi('Prom. por día activo',diasAct?(evM.length/diasAct).toFixed(1):'0','Días con citas: '+diasAct)+kpi('Ticket promedio',clp(tkt),'Tatuajes cobrados estudio: '+clp(estPag))+
-      '</div>'+
-      sec('Clientes por día','<div class="st">Cantidad de citas de tatuaje cada día del mes</div>'+bars(porDia,lab,hoyI)+'<div class="st" style="display:flex;justify-content:space-between"><span>1</span><span>'+nd+'</span></div>')+
-      sec('Promedio por día de la semana','<div style="display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px;text-align:center">'+[1,2,3,4,5,6,0].map(function(i){return '<div><div class="st">'+DM[i]+'</div><b>'+dprom[i]+'</b></div>'}).join('')+'</div>')+
-      sec('Principales egresos','<div style="margin-top:6px">'+(ecK.map(function(k){var w=egr?Math.round(ec[k]/egr*100):0;return '<div style="margin:6px 0"><div style="display:flex;justify-content:space-between"><span>'+esc(k)+'</span><span>'+clp(ec[k])+' · '+w+'%</span></div><div style="height:6px;background:var(--bd);border-radius:3px"><div style="height:6px;width:'+w+'%;background:var(--ac);border-radius:3px"></div></div></div>'}).join('')||'<div class="hint">Sin egresos este mes.</div>')+'</div>')+
-      sec('Base de clientes','<div class="st" style="margin-top:6px">Total: <b>'+bd.length+'</b> · Recurrentes: <b>'+recur+'</b> ('+rec+'%) · Nuevos este mes: <b>'+nuevos+'</b></div>')+
-      sec('Pendientes y áreas de mejora ('+P.length+')',(P.map(function(x){return '<div style="border-left:3px solid '+col[x.sv]+';padding:4px 0 4px 10px;margin:8px 0"><div><b>'+x.t+'</b> <span class="st" style="color:'+col[x.sv]+'">'+nom[x.sv]+'</span></div><div class="st">'+x.d+'</div></div>'}).join('')||'<div class="hint" style="margin-top:6px">Todo al día. Sin pendientes detectados.</div>'));
-      el.innerHTML=h;
+      var inp=$('dmes');if(inp&&inp.value)MS=inp.value;if(!MS)MS=ym(Date.now());
+      var o=D(MS);
+      if(!VW){el.innerHTML=main(o);return}
+      var k=VW,d=detail(k,o);
+      el.innerHTML='<button type="button" class="sm" data-d="back">← Volver al panel</button><div class="tat" style="margin-top:10px"><b>'+d.T+'</b><div style="margin-top:6px">'+(d.B||'<div class="hint">Sin elementos pendientes.</div>')+'</div>'+(d.go?'<button type="button" data-go="'+d.go+'" style="margin-top:12px">'+d.gl+'</button>':'')+'</div>';
     }catch(e){el.innerHTML='<div class="err">No se pudo calcular el panel: '+esc(e.message||'')+'</div>'}
   };
-  document.addEventListener('change',function(e){if(e.target&&e.target.id==='dmes')dashR()});
+  document.addEventListener('change',function(e){if(e.target&&e.target.id==='dmes'){VW=null;dashR()}});
+  function act(e){
+    var el=$('adash');if(!el||!el.contains(e.target))return;
+    var g=e.target.closest('[data-go]');
+    if(g){nav(g.dataset.go,D(MS||ym(Date.now())));return}
+    var x=e.target.closest('[data-d]');if(!x)return;
+    var k=x.dataset.d,o=D(MS||ym(Date.now()));
+    if(k==='back'){VW=null;dashR();return}
+    if(k==='ing'||k==='egr'||k==='res'){nav(k==='egr'?'con:egr':k==='ing'?'con:ing':'con',o);return}
+    if(k==='ag'||k==='kits'&&false){nav('ag',o);return}
+    VW=k;dashR();window.scrollTo(0,0);
+  }
+  document.addEventListener('click',act);
+  document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('dk')){e.preventDefault();act(e)}});
+  var o0=window.admTab;
+  if(typeof o0==='function'){window.admTab=function(t){if(t!=='dash')VW=null;return o0.apply(this,arguments)}}
 })();
 </script>
 </body>
