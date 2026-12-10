@@ -1131,7 +1131,7 @@ function listaAsig(){
   var l=clientes().filter(function(c){return c.artista===art.alias||(c.consentimiento&&AGL().some(function(e){return e.owner===art.alias&&e.doc&&e.doc===clave(c)}))}).reverse();
   $('al').innerHTML=l.length?l.map(function(c){
     var est=!c.consentimiento?'Consentimiento pendiente':({devuelto:'Devuelto por administración',pendiente_admin:'En revisión de administración',aprobado:'Aprobado ✓ comprobante disponible'})[c.estado]||'Listo para atender';
-    return `<div class="tat"><h3>${esc(c.nombre)}${nuevo(c)?'<span class="tag">🔔 Nuevo</span>':''}</h3><div style="color:var(--mut);font-size:14px">${esc(c.folio||'')} · ${esc(c.documento)} · ${est}</div>`+`<button type="button" class="sm" data-rs="${esc(clave(c))}">Resumen</button><div class="hide"></div>`+(c.consentimiento?`<button type="button" class="sm" data-k="${esc(clave(c))}">${c.estado==='aprobado'||c.estado==='pendiente_admin'?'Ver ficha':c.estado==='devuelto'?'Corregir ficha':'Abrir ficha'} →</button>`:'')+'</div>'
+    return `<div class="tat"><h3>${esc(c.nombre)}${nuevo(c)?'<span class="tag">🔔 Nuevo</span>':''}</h3><div style="color:var(--mut);font-size:14px">${esc(c.folio||'')} · ${esc(c.documento)} · ${est}</div>`+`<button type="button" class="sm" data-rs="${esc(clave(c))}">Resumen</button><div class="hide"></div>`+(c.estado==='aprobado'?(function(){try{return qpFor(c)}catch(x){return ''}})():'')+(c.consentimiento?`<button type="button" class="sm" data-k="${esc(clave(c))}">${c.estado==='aprobado'||c.estado==='pendiente_admin'?'Ver ficha':c.estado==='devuelto'?'Corregir ficha':'Abrir ficha'} →</button>`:'')+'</div>'
   }).join(''):'<div class="hint">No tienes consentimientos aún.</div>';
 }
 $('al').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b)abrir(b.dataset.k)});
@@ -1971,6 +1971,7 @@ function xtra(e,mn,mode){
   if(e.cli){
     var r=cmap()[e.cli];
     if(r)h+='<button type="button" class="sm" data-agv="'+e.id+'">Ver consentimiento</button> '+(mode==='art'?'<button type="button" class="main" data-agab="'+esc(clave(r))+'" style="padding:8px 12px;margin:6px 0">📋 '+(r.estado==='pendiente_admin'||r.estado==='aprobado'?'Ver ficha':'Completar ficha')+' →</button> ':'');
+    if(mode==='art'&&mn){try{h+=qpHTML(e)}catch(x){}}
     if(!r&&mode==='art'&&mn)h+='<button type="button" class="sm" disabled style="opacity:.6;margin:6px 0">📋 Ficha: esperando consentimiento del cliente</button>';
     h+='<div id="agv'+e.id+'"></div>';
   }
@@ -2094,7 +2095,7 @@ function cardC(c){
   return '<div class="tat" data-cid="'+esc(c.id)+'"><h3>'+esc(c.titulo)+'<span class="tag">'+(s>0?'Pendiente '+clp(s):s<0?'Excedente '+clp(-s):'Pagado')+'</span></h3><div class="st">'+esc(ev?cnomDe(ev.doc):'')+(ev?' · '+ev.fecha:'')+'</div>'+
   '<dl><dt>Total</dt><dd>'+clp(c.total||0)+'</dd><dt>Abono de reserva</dt><dd>'+clp(sm(1))+'</dd><dt>Pagado al término</dt><dd>'+clp(sm(0))+'</dd><dt>Saldo</dt><dd><b>'+clp(Math.max(0,s))+'</b></dd></dl>'+
   (c.pagos||[]).filter(function(p){return p.t!=='Reserva'}).map(function(p){return '<div class="mv"><div><b>'+clp(p.m)+'</b><div class="st">'+esc(p.f)+' · '+esc(p.med)+'</div></div><button type="button" class="sm" data-cdp="'+esc(p.id)+'">Eliminar</button></div>'}).join('')+
-  (!consOk(c)?'<div class="hint" style="color:var(--ac);margin-top:10px">⚠ No se puede contabilizar la sesión: el cliente debe llenar el consentimiento el día de la sesión y administración debe aprobarlo (salvo que el total se haya pagado en la reserva).</div>':s>0?'<div class="tat" style="margin-top:10px" data-k="Pago final"><b>Pago al término de la sesión</b><label>Monto pagado ($)</label><input type="number" class="cmo" min="1" value="'+s+'"><label>Fecha</label><input type="date" class="cfe" value="'+hoyF()+'"><label>Medio de pago</label>'+med+'<div class="err"></div><button type="button" class="main" data-cpay="Pago final" style="margin-top:8px;padding:10px">Contabilizar</button></div>':'')+'</div>';
+  (!consOkC(c)?'<div class="hint" style="color:var(--ac);margin-top:10px">⚠ No se puede contabilizar la sesión: el cliente debe llenar el consentimiento el día de la sesión y administración debe aprobarlo (salvo que el total se haya pagado en la reserva).</div>':s>0?'<div class="tat" style="margin-top:10px" data-k="Pago final"><b>Pago al término de la sesión</b><label>Monto pagado ($)</label><input type="number" class="cmo" min="1" value="'+s+'"><label>Fecha</label><input type="date" class="cfe" value="'+hoyF()+'"><label>Medio de pago</label>'+med+'<div class="err"></div><button type="button" class="main" data-cpay="Pago final" style="margin-top:8px;padding:10px">Contabilizar</button></div>':'')+'</div>';
 }
 function lkBox(){
   var T=TC(),A=getA().filter(function(e){return e.artista===art.alias}),used={};T.forEach(function(c){if(c.job)used[c.job]=1});
@@ -2161,7 +2162,7 @@ $('acta').addEventListener('click',function(e){
     var box=b.closest('[data-k]'),er=box.querySelector('.err'),m=Math.round(+box.querySelector('.cmo').value),f=box.querySelector('.cfe').value,k=b.dataset.cpay;
     if(!(m>0)){er.textContent='Ingresa el monto';return}
     if(!f){er.textContent='Indica la fecha';return}
-    if(k!=='Reserva'&&!consOk(c)){er.textContent='No se puede contabilizar: el cliente debe llenar el consentimiento el día de la sesión';return}
+    if(k!=='Reserva'&&!consOkC(c)){er.textContent='No se puede contabilizar: el cliente debe llenar el consentimiento el día de la sesión';return}
     
     c.pagos=(c.pagos||[]).concat([{id:'p'+Date.now(),t:k,m:m,f:f,med:box.querySelector('.cm').value}]);
     if(sd('tcob',T))cobros();else er.textContent='No hay espacio para guardar';
@@ -5051,6 +5052,46 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
   document.addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target&&e.target.classList&&e.target.classList.contains('dk')){e.preventDefault();act(e)}});
   var o0=window.admTab;
   if(typeof o0==='function'){window.admTab=function(t){if(t!=='dash')VW=null;return o0.apply(this,arguments)}}
+})();
+</script>
+<script>
+/* Contabilización directa del tatuaje (tatuador): sin pasar por Cobros / Ingresos */
+(function(){
+  function evOf(k){var hs=hoyF();return AGL().filter(function(e){return e.owner===art.alias&&e.doc===k&&(e.total||(e.res||0)+(e.pend||0)||e.resTot||0)>0&&e.fecha<=hs&&e.via!=='estudio'}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0]}
+  function tcOf(e){
+    try{migPagos()}catch(x){}
+    var T=TC(),c=T.filter(function(x){return x.id==='m'+e.id})[0];
+    if(!c){c={id:'m'+e.id,owner:e.owner,cli:e.cli||e.doc||'',titulo:e.titulo,total:e.total||((e.res||0)+(e.pend||0)),pagos:(e.resTot||e.res||0)>0?[{id:e.id+'r',t:'Reserva',m:e.resTot||e.res,f:e.resF||e.fecha,med:'Efectivo'}]:[],creado:new Date().toISOString()};T.push(c);sd('tcob',T)}
+    return c;
+  }
+  window.consOkC=function(c){
+    var ev=AGL().filter(function(e){return 'm'+e.id===c.id})[0];
+    if(!ev&&c.cli)ev=AGL().filter(function(e){return e.owner===c.owner&&e.cli===c.cli&&e.fecha<=hoyF()}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0];
+    return ev?consOk(ev):consDia(c.cli,hoyF());
+  };
+  window.qpHTML=function(e){
+    if(!e||e.owner==='ADMIN'||e.via==='estudio'||!(e.total||e.resTot||e.res||e.pend))return '';
+    if(!consOk(e))return '<div class="hint" style="margin:6px 0">💲 Podrás contabilizar el tatuaje cuando administración apruebe el consentimiento del día de la sesión.</div>';
+    var c=tcOf(e),sal=tsal(c);
+    if(sal<=0)return '<div class="hint" style="color:var(--ok);margin:6px 0">✓ Tatuaje contabilizado: pagado '+clp(c.total||0)+'</div>';
+    return '<div class="tat qp" data-qp="'+e.id+'" style="margin:8px 0"><b>💲 Contabilizar tatuaje</b><div class="st">Total '+clp(c.total||0)+' · Saldo '+clp(sal)+'</div><label>Monto recibido ($)</label><input type="number" class="qp-m" min="1" value="'+sal+'"><label>Medio de pago</label><select class="qp-p"><option>Efectivo</option><option>Transferencia</option><option>Tarjeta de crédito</option></select><div class="err qp-e"></div><button type="button" class="main" data-qpb="'+e.id+'" style="margin-top:8px;padding:10px">Contabilizar</button></div>';
+  };
+  window.qpFor=function(c){var e=evOf(clave(c));return e?qpHTML(e):''};
+  document.addEventListener('click',function(ev){
+    var b=ev.target.closest&&ev.target.closest('[data-qpb]');if(!b)return;
+    var box=b.closest('.qp'),er=box.querySelector('.qp-e'),m=Math.round(+box.querySelector('.qp-m').value),id=b.dataset.qpb;
+    var e=AGL().filter(function(x){return String(x.id)===id})[0];if(!e)return;
+    if(!(m>0)){er.textContent='Ingresa el monto';return}
+    if(!consOk(e)){er.textContent='No se puede contabilizar: el consentimiento debe estar aprobado el día de la sesión';return}
+    var T=TC(),c=T.filter(function(x){return x.id==='m'+e.id})[0]||tcOf(e);T=TC();c=T.filter(function(x){return x.id==='m'+e.id})[0];
+    if(!c)return;
+    c.pagos=(c.pagos||[]).concat([{id:'p'+Date.now(),t:'Pago final',m:m,f:hoyF(),med:box.querySelector('.qp-p').value}]);
+    try{var used={};T.forEach(function(x){if(x.job)used[x.job]=1});var j=getA().filter(function(x){return x.artista===art.alias&&clave(x)===e.cli&&!used[x.aid]})[0];if(j&&!c.job)c.job=j.aid}catch(x){}
+    if(!sd('tcob',T)){er.textContent='No hay espacio para guardar';return}
+    try{noti('ADMIN',art.alias+' contabilizó '+clp(m)+' de '+e.titulo+(tsal(c)>0?' · saldo '+clp(tsal(c)):' · pagado'))}catch(x){}
+    box.outerHTML='<div class="hint" style="color:var(--ok);margin:6px 0">✓ Contabilizado '+clp(m)+(tsal(c)>0?' · saldo '+clp(tsal(c)):' · tatuaje pagado')+'</div>';
+    try{if(window.AGA)AGA.render()}catch(x){}try{cobros()}catch(x){}
+  });
 })();
 </script>
 </body>
