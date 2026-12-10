@@ -154,7 +154,7 @@ header.hd .sm{color:#fff;padding:0}
 body[data-role="adm"]{--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a39d94;--bd:#3a3733;color-scheme:dark;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)) center/cover fixed,var(--olimpo) center/cover fixed,#0e0e10}
 body[data-role="cli"]{--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a39d94;--bd:#3a3733;color-scheme:dark;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)) center/cover fixed,var(--david) center/cover fixed,#0e0e10}
 body[data-role="art"]:not(.atheme){--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a39d94;--bd:#3a3733;color-scheme:dark;background:linear-gradient(rgba(0,0,0,.5),rgba(0,0,0,.5)) center/cover fixed,var(--hero) center/cover fixed,#0e0e10}
-body.atheme{--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a39d94;--bd:#3a3733;color-scheme:dark;background:#0e0e10 var(--abg,none) center/cover fixed}
+body.atheme{--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a39d94;--bd:#3a3733;color-scheme:dark;background:linear-gradient(rgba(14,14,16,var(--aov,0)),rgba(14,14,16,var(--aov,0))) center/cover fixed,var(--abg,none) center/cover fixed,#0e0e10}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
@@ -1874,10 +1874,10 @@ function aplicarTema(){
   var t=me()||art,p=t.perfil||{},b=document.body;
   if(p.color){b.style.setProperty('--pr',p.color);var r=parseInt(p.color.slice(1,3),16),g=parseInt(p.color.slice(3,5),16),l=parseInt(p.color.slice(5,7),16);b.style.setProperty('--on',(.299*r+.587*g+.114*l)>150?'#10210a':'#fff')}else{b.style.removeProperty('--pr');b.style.removeProperty('--on')}
   var f=p.fondo==='img'&&p.fondoImg?'url('+p.fondoImg+')':FONDOS[p.fondo||'none'];
-  if(f){b.style.setProperty('--abg',f);b.classList.add('atheme')}else{b.style.removeProperty('--abg');b.classList.remove('atheme')}
+  if(f){b.style.setProperty('--abg',f);b.style.setProperty('--aov',String((+p.fondoT||0)/100));b.classList.add('atheme')}else{b.style.removeProperty('--abg');b.style.removeProperty('--aov');b.classList.remove('atheme')}
   var h=$('hav');if(p.foto){h.style.backgroundImage='url('+p.foto+')';h.classList.remove('hide')}else h.classList.add('hide');
 }
-function resetTema(){var b=document.body;['--pr','--on','--abg'].forEach(function(v){b.style.removeProperty(v)});b.classList.remove('atheme');$('hav').classList.add('hide')}
+function resetTema(){var b=document.body;['--pr','--on','--abg','--aov'].forEach(function(v){b.style.removeProperty(v)});b.classList.remove('atheme');$('hav').classList.add('hide')}
 function tiempo(d){var a=new Date(d),n=new Date(),m=(n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth();if(n.getDate()<a.getDate())m--;if(m<1)return 'Menos de 1 mes';var y=Math.floor(m/12),r=m%12;return (y?y+(y>1?' años':' año'):'')+(y&&r?' y ':'')+(r?r+(r>1?' meses':' mes'):'')}
 function imgData(f,max,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.8))};im.src=r.result};r.readAsDataURL(f)}
 function firmaForm(){var f=((me()||art).perfil||{}).firma;$('pfirm').innerHTML=f?'<div class="hint">Se usará tu firma guardada en el perfil.</div><img alt="Firma tatuador" src="'+f+'" style="width:100%;max-width:240px;background:#fff;border-radius:6px">':'<div class="err">Aún no tienes firma guardada. Regístrala en Perfil → Mi firma.</div>'}
@@ -1894,7 +1894,7 @@ function savePf(fn){var T=getT(),t=T.filter(function(x){return x.alias===art.ali
 function perfil(){
   var t=me()||art,p=t.perfil||{},A=getA().filter(function(e){return e.artista===art.alias}),u={};A.forEach(function(e){u[clave(e)]=1});
   var col=p.color||'',des=p.desde||(t.creado||'').slice(0,10);
-  $('aper').innerHTML=`<h2>Mi perfil</h2><div class="tat"><div class="prof"><div class="pav" style="${p.foto?'background-image:url('+p.foto+')':''}"></div><div><h3 style="margin:0">${esc(t.alias)}</h3><div class="st">${esc(t.nombre)}</div><div class="st">${esc(t.spot||'')} · ${esc(t.contrato||'')}</div></div></div><label>Foto de perfil</label><input type="file" id="pfoto" accept="image/*"><dl style="margin-top:12px"><dt>Estilos</dt><dd>${esc(p.estilos||'—')}</dd><dt>Tiempo en el estudio</dt><dd>${des?tiempo(des):'—'}</dd><dt>Clientes atendidos</dt><dd>${Object.keys(u).length} (${A.length} procedimientos)</dd></dl></div><div class="tat"><b>Mis datos</b><label>Estilos de tatuaje</label><input id="pest" value="${esc(p.estilos||'')}" placeholder="Ej: realismo, línea fina" autocomplete="off"><div class="row"><div><label>Ingreso al estudio</label><input type="date" id="pdes" value="${esc(des)}"></div><div><label>Cumpleaños</label><input type="date" id="pnac" value="${esc(t.nac||'')}"></div></div></div><div class="tat"><b>Personalizar mi sesión</b><label>Color</label><div class="sw2">${PAL.map(function(c){return '<button type="button" data-col="'+c+'" style="background:'+c+'" class="'+(col===c?'on':'')+'" aria-label="Color '+c+'"></button>'}).join('')}<input type="color" id="pcol" value="${col||'#9be21a'}" style="width:40px;height:30px;padding:0"></div><label>Fondo</label><select id="pfon">${Object.keys(FNAME).map(function(k){return '<option value="'+k+'"'+((p.fondo||'none')===k?' selected':'')+'>'+FNAME[k]+'</option>'}).join('')}</select><label>O sube tu imagen de fondo</label><input type="file" id="pfimg" accept="image/*"><button type="button" class="sm" id="prst">Restablecer colores y fondo</button></div>`;
+  $('aper').innerHTML=`<h2>Mi perfil</h2><div class="tat"><div class="prof"><div class="pav" style="${p.foto?'background-image:url('+p.foto+')':''}"></div><div><h3 style="margin:0">${esc(t.alias)}</h3><div class="st">${esc(t.nombre)}</div><div class="st">${esc(t.spot||'')} · ${esc(t.contrato||'')}</div></div></div><label>Foto de perfil</label><input type="file" id="pfoto" accept="image/*"><dl style="margin-top:12px"><dt>Estilos</dt><dd>${esc(p.estilos||'—')}</dd><dt>Tiempo en el estudio</dt><dd>${des?tiempo(des):'—'}</dd><dt>Clientes atendidos</dt><dd>${Object.keys(u).length} (${A.length} procedimientos)</dd></dl></div><div class="tat"><b>Mis datos</b><label>Estilos de tatuaje</label><input id="pest" value="${esc(p.estilos||'')}" placeholder="Ej: realismo, línea fina" autocomplete="off"><div class="row"><div><label>Ingreso al estudio</label><input type="date" id="pdes" value="${esc(des)}"></div><div><label>Cumpleaños</label><input type="date" id="pnac" value="${esc(t.nac||'')}"></div></div></div><div class="tat"><b>Personalizar mi sesión</b><label>Color</label><div class="sw2">${PAL.map(function(c){return '<button type="button" data-col="'+c+'" style="background:'+c+'" class="'+(col===c?'on':'')+'" aria-label="Color '+c+'"></button>'}).join('')}<input type="color" id="pcol" value="${col||'#9be21a'}" style="width:40px;height:30px;padding:0"></div><label>Fondo</label><select id="pfon">${Object.keys(FNAME).map(function(k){return '<option value="'+k+'"'+((p.fondo||'none')===k?' selected':'')+'>'+FNAME[k]+'</option>'}).join('')}</select><label>O sube tu imagen de fondo</label><input type="file" id="pfimg" accept="image/*"><label>Transparencia del fondo: <span id="pfotv">${+p.fondoT||0}%</span></label><input type="range" id="pfot" min="0" max="90" step="5" value="${+p.fondoT||0}"><div class="st">0% = fondo con toda su intensidad · a mayor transparencia, más tenue se ve.</div><button type="button" class="sm" id="prst">Restablecer colores y fondo</button></div>`;
 }
 _perfil0=perfil;perfil=function(){_perfil0();firmaPerfil()};
 $('aper').addEventListener('change',function(e){
@@ -1904,14 +1904,16 @@ $('aper').addEventListener('change',function(e){
   else if(id==='pnac')savePf(function(x){x.nac=t.value});
   else if(id==='pcol')savePf(function(x){x.perfil.color=t.value});
   else if(id==='pfon')savePf(function(x){x.perfil.fondo=t.value});
+  else if(id==='pfot')savePf(function(x){x.perfil.fondoT=Math.max(0,Math.min(90,+t.value||0))});
   else if(id==='pfoto'&&t.files[0]){imgData(t.files[0],256,function(d){savePf(function(x){x.perfil.foto=d});perfil()});return}
   else if(id==='pfimg'&&t.files[0]){imgData(t.files[0],1000,function(d){savePf(function(x){x.perfil.fondoImg=d;x.perfil.fondo='img'});perfil()});return}
   else return;
   perfil();
 });
+$('aper').addEventListener('input',function(e){var t=e.target;if(t.id!=='pfot')return;var v=Math.max(0,Math.min(90,+t.value||0)),sp=$('pfotv');if(sp)sp.textContent=v+'%';if(document.body.classList.contains('atheme'))document.body.style.setProperty('--aov',String(v/100))});
 $('aper').addEventListener('click',function(e){
   var b=e.target.closest('[data-col]');if(b){savePf(function(x){x.perfil.color=b.dataset.col});perfil();return}
-  if(e.target.closest('#prst')){savePf(function(x){delete x.perfil.color;delete x.perfil.fondo;delete x.perfil.fondoImg});perfil()}
+  if(e.target.closest('#prst')){savePf(function(x){delete x.perfil.color;delete x.perfil.fondo;delete x.perfil.fondoImg;delete x.perfil.fondoT});perfil()}
 });
 $('bt-per').addEventListener('click',function(){setTab('per')});
 // Mover artista de spot (Administración)
