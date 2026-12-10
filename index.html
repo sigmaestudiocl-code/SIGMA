@@ -4476,7 +4476,7 @@ P.addEventListener('click',function(e){var b=e.target.closest('[data-ct],[data-c
 
 /* --- Tatuador: mismo esquema que Administración (encabezado por área + subprocesos) --- */
 var TA={ops:{t:'Operaciones',ic:'🏢',d:'Agenda, citas, consentimientos, clientes y cotizaciones.',tabs:['ag','cit','cli','arc','cot']},fin:{t:'Finanzas',ic:'💰',d:'Tus cobros, honorarios y el pago de tu spot.',tabs:['cta','hon','spot']},log:{t:'Logística',ic:'📦',d:'Tu kit de insumos y la tienda del estudio.',tabs:['kit','tie']}};
-var TC='#e6199a',TCUR='ops',SIG='';
+var TC='#9be21a',TCUR='ops',SIG='';
 function myCtl(){return art?CU().filter(function(x){return x.tat===art.alias&&x.activo})[0]:null}
 function areaOf(t){return Object.keys(TA).filter(function(k){return TA[k].tabs.indexOf(t)>-1})[0]}
 function tbar(){return Q('#ahdr+.tabs')}
@@ -5151,7 +5151,7 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 </script>
 <style>
 /* Tatuador: verde claro del menú principal */
-#ahdr+.tabs #bt-spot.on,#ahdr+.tabs #bt-arc.on{color:#10210a!important}
+#tareas button.on,#ahdr+.tabs #bt-spot.on,#ahdr+.tabs #bt-arc.on{color:#10210a!important}
 #atabs{grid-template-columns:repeat(2,1fr)!important}
 #adashrow{margin:10px 0 4px}
 #adashrow #at-dash{display:flex!important;align-items:center;justify-content:center;gap:10px;width:100%;padding:16px 12px!important;font-size:16px!important;font-weight:800;border-radius:14px;border:1px solid var(--bd)!important;border-top:4px solid var(--pr)!important;background:color-mix(in srgb,var(--pr) 10%,var(--card))!important;color:var(--tx)!important;opacity:1!important;position:relative}
