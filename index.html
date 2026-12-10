@@ -974,16 +974,20 @@ $("tel").addEventListener("input",function(){var v=this.value,d=v.replace(/\D/g,
   renderTel(natOf(v,CUR))});
 
 // Datos del cliente registrado: se pueden corregir, salvo documento y fecha de nacimiento
-$("e-fnac").insertAdjacentHTML("afterend",'<div id="lkmsg" class="hint hide">🔒 Tu documento y tu fecha de nacimiento no se pueden modificar. El resto de tus datos puedes corregirlos. <button type="button" class="sm" id="lkno">No soy yo</button></div>');
+$("e-fnac").insertAdjacentHTML("afterend",'<div id="lkmsg" class="hint hide">🔒 <span id="lkt"></span> <button type="button" class="sm" id="lkno">No soy yo</button></div>');
 var lks=document.createElement("style");lks.textContent="input.lk,select.lk{opacity:.7}";document.head.appendChild(lks);
-function bloquear(on){["rut","ndoc","fnac"].forEach(function(id){var e=$(id);e.readOnly=on;e.classList.toggle("lk",on)});
-  $("tdoc").disabled=on;$("tdoc").classList.toggle("lk",on);$("ext").disabled=on;$("lkmsg").classList.toggle("hide",!on)}
+function bloquear(on,nm){["rut","ndoc"].forEach(function(id){var e=$(id);e.readOnly=on;e.classList.toggle("lk",on)});
+  var n=$("nombre"),ln=!!(on&&nm);n.readOnly=ln;n.classList.toggle("lk",ln);
+  var fn=$("fnac");fn.readOnly=false;fn.classList.remove("lk");
+  $("tdoc").disabled=on;$("tdoc").classList.toggle("lk",on);$("ext").disabled=on;
+  $("lkt").textContent=nm?"Tu documento y tu nombre no se pueden modificar. Tus demás datos ya están cargados: revísalos y corrígelos si es necesario.":"Tu documento está asociado a tu cita. Completa el resto de tus datos.";
+  $("lkmsg").classList.toggle("hide",!on)}
 var _cg=cargar;
 cargar=function(c){_cg(c);
   if(c.extranjero){$("pais").value=(PL.filter(function(p){return p.n===c.pais})[0]||{i:""}).i;$("ciudadx").value=c.ciudad||"";$("estadox").value=c.estado||"";$("cpx").value=c.cp||""}
   syncTel(c.telefono);
   try{$("fnac").dispatchEvent(new Event("input"))}catch(e){}
-  bloquear(true)};
+  bloquear(true,true)};
 $("lkno").addEventListener("click",function(){bloquear(false);$("f").reset();$("ext").dispatchEvent(new Event("change"));fillList();$("auto").textContent="";$("e-ndoc").textContent="";$("ciudad").dataset.manual=""});
 
 // Extranjero: dirección abierta + país + teléfono con código elegible
@@ -1124,7 +1128,7 @@ $('asalir').addEventListener('click',function(){art=null;asig=null;$('ausr').val
 function listaAsig(){
   $('aq').textContent='Artista: '+art.alias;$('amsg').textContent=nuevosTxt();
   setTab('cli');
-  var l=clientes().filter(function(c){return c.artista===art.alias}).reverse();
+  var l=clientes().filter(function(c){return c.artista===art.alias||(c.consentimiento&&AGL().some(function(e){return e.owner===art.alias&&e.doc&&e.doc===clave(c)}))}).reverse();
   $('al').innerHTML=l.length?l.map(function(c){
     var est=!c.consentimiento?'Consentimiento pendiente':({devuelto:'Devuelto por administración',pendiente_admin:'En revisión de administración',aprobado:'Aprobado ✓ comprobante disponible'})[c.estado]||'Listo para atender';
     return `<div class="tat"><h3>${esc(c.nombre)}${nuevo(c)?'<span class="tag">🔔 Nuevo</span>':''}</h3><div style="color:var(--mut);font-size:14px">${esc(c.folio||'')} · ${esc(c.documento)} · ${est}</div>`+`<button type="button" class="sm" data-rs="${esc(clave(c))}">Resumen</button><div class="hide"></div>`+(c.consentimiento?`<button type="button" class="sm" data-k="${esc(clave(c))}">${c.estado==='aprobado'||c.estado==='pendiente_admin'?'Ver ficha':c.estado==='devuelto'?'Corregir ficha':'Abrir ficha'} →</button>`:'')+'</div>'
@@ -1966,7 +1970,8 @@ function xtra(e,mn,mode){
   var h=rvBtn(e);if(e.contacto&&mn)h+='<div style="margin:6px 0"><button type="button" class="main" data-ctc="'+e.id+'" style="padding:8px 12px'+(e.ctAt?';opacity:.5':'')+'"'+(e.ctAt?' disabled':'')+'>'+(e.ctAt?'✓ Mensaje enviado':'📲 Contactar cliente')+'</button><div class="st">Contacto: '+esc(e.contacto)+(e.ctAt?' · contactado '+fmtF(e.ctAt):'')+'</div></div>';
   if(e.cli){
     var r=cmap()[e.cli];
-    if(r)h+='<button type="button" class="sm" data-agv="'+e.id+'">Ver consentimiento</button> ';
+    if(r)h+='<button type="button" class="sm" data-agv="'+e.id+'">Ver consentimiento</button> '+(mode==='art'?'<button type="button" class="main" data-agab="'+esc(clave(r))+'" style="padding:8px 12px;margin:6px 0">📋 '+(r.estado==='pendiente_admin'||r.estado==='aprobado'?'Ver ficha':'Completar ficha')+' →</button> ':'');
+    if(!r&&mode==='art'&&mn)h+='<button type="button" class="sm" disabled style="opacity:.6;margin:6px 0">📋 Ficha: esperando consentimiento del cliente</button>';
     h+='<div id="agv'+e.id+'"></div>';
   }
   return h;
@@ -1981,6 +1986,7 @@ function agLink(ev,getR){
     if(x){x.cli=b.dataset.agl?b.dataset.k:'';sd('agenda',L);_caT=0;var rr=getR();if(rr)rr.render()}
     return;
   }
+  if((b=t.closest('[data-agab]'))){try{setTab('cli');listaAsig();abrir(b.dataset.agab)}catch(x){}return}
   if((b=t.closest('[data-agv]'))){
     var bx=document.getElementById('agv'+b.dataset.agv);
     if(bx.innerHTML){bx.innerHTML='';return}
@@ -2225,7 +2231,7 @@ function citaDe(k){return k?AGL().filter(function(e){return e.owner!=='ADMIN'&&e
 function liveAg(){
   var k=docKey(),ev=citaDe(k),h=$('h-ag'),s=$('artista'),id=$('ext').checked?'ndoc':'rut';
   if(!k||!ev){h.textContent='';s.disabled=false;return}
-  setErr(id,'');h.style.color='var(--ok)';h.textContent='✓ Cita agendada con '+ev.owner+' el '+ev.fecha.slice(8)+'/'+ev.fecha.slice(5,7)+' a las '+ev.ini;s.value=ev.owner;s.disabled=true;if(!cliRec(k)&&!$('nombre').value&&ev.titulo&&(ev.tipo==='tat'||ev.via==='estudio'))$('nombre').value=ev.titulo;
+  setErr(id,'');h.style.color='var(--ok)';h.textContent='✓ Cita agendada con '+ev.owner+' el '+ev.fecha.slice(8)+'/'+ev.fecha.slice(5,7)+' a las '+ev.ini;s.value=ev.owner;s.disabled=true;if(!cliRec(k))bloquear(true,false);if(!cliRec(k)&&!$('nombre').value&&(ev.nombre||(ev.titulo&&(ev.tipo==='tat'||ev.via==='estudio'))))$('nombre').value=ev.nombre||ev.titulo;
 }
 function checkAgenda(){
   var k=docKey(),id=$('ext').checked?'ndoc':'rut';if(!k)return setErr(id,'Ingresa tu RUT o documento: solo puedes llenar el consentimiento con una cita agendada');
@@ -2436,7 +2442,7 @@ function liveAg(){
   if(!ev){lockF(true);h.style.color='var(--ac)';h.textContent=msgFecha(k);return}
   lockF(false);setErr(id,'');h.style.color='var(--ok)';
   h.textContent='✓ Cita agendada con '+ev.owner+' el '+ev.fecha.slice(8)+'/'+ev.fecha.slice(5,7)+' a las '+ev.ini;
-  s.value=ev.owner;s.disabled=true;
+  s.value=ev.owner;s.disabled=true;if(!cliRec(k)){try{bloquear(true,false)}catch(e){}}
 }
 var CIU={};['Santiago','Cerrillos','Cerro Navia','Conchalí','El Bosque','Estación Central','Huechuraba','Independencia','La Cisterna','La Florida','La Granja','La Pintana','La Reina','Las Condes','Lo Barnechea','Lo Espejo','Lo Prado','Macul','Maipú','Ñuñoa','Pedro Aguirre Cerda','Peñalolén','Providencia','Pudahuel','Quilicura','Quinta Normal','Recoleta','Renca','San Joaquín','San Miguel','San Ramón','Vitacura'].forEach(function(c){CIU[c]='Santiago'});
 function ciudadDe(c){return CIU[c]||c}
@@ -3535,7 +3541,7 @@ $('rut').addEventListener('input',function(){
   if(!a){a=document.createElement('div');a.id='a-pre';a.className='hint';a.style.color='var(--ok)';$('h-ag').insertAdjacentElement('afterend',a)}
   var nac=/^\d{4}-\d{2}-\d{2}$/.test(d.nacimiento||'')?d.nacimiento.split('-').reverse().join('/'):(d.nacimiento||'');
   var tel=ev&&ev.contacto&&/^\+?[\d\s\-()]{8,16}$/.test(ev.contacto)?ev.contacto:'';
-  setV('nombre',d.nombre||(ev&&ev.titulo)||'');setV('dir',d.direccion);setV('comuna',d.comuna,'change');setV('ciudad',d.ciudad);
+  setV('nombre',d.nombre||(ev&&(ev.nombre||ev.titulo))||'');setV('dir',d.direccion);setV('comuna',d.comuna,'change');setV('ciudad',d.ciudad);
   if(d.region&&!$('region').value)$('region').value=d.region;
   setV('fnac',nac);setV('tel',d.telefono||tel);setV('mail',d.correo);
   var F=[['nombre','Nombre'],['dir','Dirección'],['comuna','Comuna'],['region','Región'],['fnac','Fecha de nacimiento'],['tel','Teléfono'],['mail','Correo']],falta=F.filter(function(f){return !$(f[0]).value.trim()}).map(function(f){return f[1]});
