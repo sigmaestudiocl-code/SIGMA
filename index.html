@@ -186,7 +186,7 @@ if(staff){
   var A=document.getElementById('stfadm');
   A.innerHTML='<details style="margin:0 0 4px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Personal autorizado <span id="stfcnt" style="color:#9a948b;font-weight:400"></span></summary><div id="stflist" style="font-size:13px;margin:2px 0 6px"></div></details><details style="margin:0 0 10px"><summary style="cursor:pointer;font-weight:600;padding:6px 0">Agregar usuario</summary><input id="nem" type="email" placeholder="Correo" style="'+S+';padding:9px 12px;font-size:15px;margin:4px 0"><input id="npw" type="text" placeholder="Contraseña temporal (mín. 6)" style="'+S+';padding:9px 12px;font-size:15px;margin:4px 0"><select id="nrol" style="'+S+';padding:9px 12px;font-size:15px;margin:4px 0"><option value="tatuador">Tatuador</option><option value="admin">Administrador</option></select><div id="nmsg" style="min-height:16px;font-size:13px;margin:2px 0"></div><button id="ngo" style="'+B+';background:#2e7d32;color:#fff;width:100%;padding:10px">Crear usuario</button></details>';
   var nm=function(t,ok){var m=document.getElementById('nmsg');m.style.color=ok?'#6fcf74':'#e5534b';m.textContent=t};
-  function load(){db2.collection('staff').get().then(function(s){var L=document.getElementById('stflist');if(!L)return;L.innerHTML='';var cn=document.getElementById('stfcnt');if(cn)cn.textContent='('+s.size+')';s.docs.forEach(function(x){var r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #2a2a2d';var t=document.createElement('span');t.style.wordBreak='break-all';t.textContent=x.id+' · '+((x.data()||{}).rol||'');r.appendChild(t);if(x.id!==me){var q=document.createElement('button');q.textContent='Quitar';q.style.cssText='padding:4px 8px;border:0;border-radius:8px;background:#3a2523;color:#e5534b;font-size:13px';q.onclick=function(){if(confirm('¿Quitar el acceso de '+x.id+'?'))db2.doc('staff/'+x.id).delete().then(load)};r.appendChild(q)}L.appendChild(r)})}).catch(function(){})}
+  function load(){db2.collection('staff').get().then(function(s){var L=document.getElementById('stflist');if(!L)return;L.innerHTML='';var cn=document.getElementById('stfcnt');if(cn)cn.textContent='('+s.size+')';s.docs.forEach(function(x){var r=document.createElement('div');r.style.cssText='display:flex;justify-content:space-between;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid #2a2a2d';var t=document.createElement('span');t.style.wordBreak='break-all';t.textContent=x.id+' · '+((x.data()||{}).rol||'');r.appendChild(t);var k=document.createElement('button');k.textContent='Enviar clave';k.style.cssText='padding:4px 8px;border:0;border-radius:8px;background:#2a2a2d;color:#fff;font-size:13px';k.onclick=function(){if(confirm('¿Enviar a '+x.id+' un correo para restablecer su contraseña?'))window.__enviaClave(x.id).then(function(){alert('Correo enviado a '+x.id+'. Que revise también spam.')}).catch(function(){alert('No se pudo enviar el correo')})};r.appendChild(k);if(x.id!==me){var q=document.createElement('button');q.textContent='Quitar';q.style.cssText='padding:4px 8px;border:0;border-radius:8px;background:#3a2523;color:#e5534b;font-size:13px';q.onclick=function(){if(confirm('¿Quitar el acceso de '+x.id+'?'))db2.doc('staff/'+x.id).delete().then(load)};r.appendChild(q)}L.appendChild(r)})}).catch(function(){})}
   load();
   document.getElementById('ngo').onclick=function(){
    var em=document.getElementById('nem').value.trim().toLowerCase(),pw=document.getElementById('npw').value,rol=document.getElementById('nrol').value;
@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 C</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 D</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -1122,7 +1122,9 @@ $('alg').addEventListener('submit',function(ev){
   ev.preventDefault();
   var u=$('ausr').value.trim(),p=$('apwd').value,t=getT().filter(function(x){return norm(x.alias)===norm(u)})[0],m='Usuario o clave incorrectos';
   if(!t||!t.hash||!window.crypto||!crypto.subtle){$('e-alg').textContent=m;return}
-  sha(norm(u)+':'+p).then(function(h){if(h===t.hash){art=t;$('e-alg').textContent='';$('apwd').value='';vistaArt()}else $('e-alg').textContent=m});
+  var ent=function(){art=t;$('e-alg').textContent='';$('apwd').value='';vistaArt()};
+  sha(norm(u)+':'+p).then(function(h){if(h===t.hash)return ent();var c=String(t.correo||t.email||'').trim().toLowerCase();if(!c||p.length<6){$('e-alg').textContent=m;return}
+    var au=window.__claveAuth();au.signInWithEmailAndPassword(c,p).then(function(){au.signOut();var T=getT();T.forEach(function(x){if(x.alias===t.alias)x.hash=h});setT(T);t.hash=h;ent()}).catch(function(){$('e-alg').textContent=m})});
 });
 $('asalir').addEventListener('click',function(){art=null;asig=null;$('ausr').value='';$('pf').classList.add('hide');$('alist').classList.remove('hide');vistaArt()});
 function listaAsig(){
@@ -3710,6 +3712,10 @@ var _cx9=cfgExtra;cfgExtra=function(){_cx9();var a=$('aper');if(!a||$('ce1')||!a
 [['alg','bioLa','fgA','fgAp'],['lg','bioLg','fgG','fgGp']].forEach(function(r){var f=$(r[0]);if(f)f.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="sm" id="'+r[1]+'">👆 Ingresar con huella</button><button type="button" class="sm" id="'+r[2]+'">Olvidé mi clave</button></div><div id="'+r[3]+'"></div>')});
 var FG=null;
 function fgRender(m){var box=$(m==='A'?'fgAp':'fgGp');if(box.innerHTML){box.innerHTML='';return}FG={m:m,box:box};
+  if(m==='A'){box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><label>Usuario (alias)</label><input id="fau" autocomplete="off"><label>Correo registrado</label><input id="fae" type="email" autocomplete="off"><button type="button" class="main" id="fab" style="margin-top:8px">Enviar contraseña al correo</button><div class="err" id="fam"></div></div>';
+    $('fab').addEventListener('click',function(){var al=$('fau').value.trim(),em=$('fae').value.trim().toLowerCase(),er=$('fam'),t=getT().filter(function(x){return norm(x.alias)===norm(al)})[0];
+      if(!t||!em||String(t.correo||t.email||'').trim().toLowerCase()!==em){er.textContent='Los datos no coinciden con los registrados';return}
+      window.__enviaClave(em).then(function(){er.textContent='✓ Te enviamos un enlace para crear tu clave nueva. Revisa también spam.'}).catch(function(){er.textContent='No se pudo enviar: pide a administración que active tu cuenta del personal'})});return}
   box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><div class="hint">Confirma tu identidad con la contraseña de tu cuenta de “Acceso del personal”. Si no la recuerdas, pide el enlace a tu correo.</div><label>'+(m==='A'?'Usuario (alias)':'Usuario administrador')+'</label><input id="fgu" autocomplete="off"><label>Contraseña de tu cuenta</label><input id="fge" type="password" autocomplete="current-password"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg1" style="margin-top:8px">Cambiar clave</button> <button type="button" class="sm" id="fg2">Enviarme el enlace al correo</button><div class="err" id="fgm"></div></div>'}
 function fgUser(){try{var u=firebase.auth().currentUser;return u&&!u.isAnonymous&&u.email?u:null}catch(e){return null}}
 var FGNO='Este equipo no tiene tu sesión del personal. Pide a administración que te asigne una clave nueva.';
@@ -5210,5 +5216,23 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 </script>
 <script>/* Las dos importaciones viven en Configuración de Administración */
 var _mvT=setInterval(function(){var c=document.getElementById('acfg');if(!c)return;var n=0;['cimx','impx'].forEach(function(id){var e=document.getElementById(id);if(!e)return;if(e.parentNode!==c)c.appendChild(e);n++});if(n===2)clearInterval(_mvT)},1000);</script>
+<script>/* Restablecer contraseña por correo */
+window.__claveAuth=function(){var a=firebase.apps.filter(function(x){return x.name==='clave'})[0]||firebase.initializeApp(window.SIGMA_FB,'clave'),au=a.auth();au.setPersistence(firebase.auth.Auth.Persistence.NONE);au.languageCode='es';return au};
+window.__enviaClave=function(em){try{var au=window.__claveAuth(),url=location.origin+location.pathname+'?claveok=1';
+  return au.sendPasswordResetEmail(em,{url:url}).catch(function(){return au.sendPasswordResetEmail(em)})}catch(e){return Promise.reject(e)}};
+(function(){
+  var q=new URLSearchParams(location.search),mode=q.get('mode'),code=q.get('oobCode');
+  function volver(){location.replace(location.pathname+'?claveok=1')}
+  if(q.get('claveok')){setTimeout(function(){var b=document.getElementById('tab-art');if(b)b.click();var e=document.getElementById('e-alg');if(e){e.style.color='var(--ok)';e.textContent='✓ Cambio de clave exitoso. Ingresa con tu usuario y la clave nueva.'}},800);return}
+  if(!code||(mode!=='resetPassword'&&mode!=='verifyEmail'))return;
+  var d=document.createElement('div');d.style.cssText='position:fixed;inset:0;z-index:2147483647;background:#111;color:#fff;padding:32px 20px;overflow:auto';
+  d.innerHTML='<div style="max-width:380px;margin:auto"><h2>'+(mode==='verifyEmail'?'Verificar correo':'Crear clave nueva')+'</h2><div id="cnf"><label>Clave nueva (mín. 6)</label><input id="cn1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="cn2" type="password" autocomplete="new-password"><button type="button" class="main" id="cnb" style="margin-top:12px">Cambiar clave</button></div><p id="cnm"></p></div>';
+  document.body.appendChild(d);var $c=function(i){return document.getElementById(i)},msg=function(t){$c('cnm').textContent=t},au=window.__claveAuth();
+  function listo(t){$c('cnf').style.display='none';msg(t);setTimeout(volver,3000)}
+  if(mode==='verifyEmail'){$c('cnf').style.display='none';au.applyActionCode(code).then(function(){listo('✓ Correo verificado')}).catch(function(){msg('El enlace venció o ya fue usado')});return}
+  $c('cnb').addEventListener('click',function(){var a=$c('cn1').value;if(a.length<6||a!==$c('cn2').value){msg('La clave debe tener mínimo 6 caracteres y coincidir');return}
+    au.confirmPasswordReset(code,a).then(function(){listo('✓ Cambio de clave exitoso. Volviendo a la app…')}).catch(function(){msg('El enlace venció o ya fue usado: pide uno nuevo')})});
+})();
+</script>
 </body>
 </html>
