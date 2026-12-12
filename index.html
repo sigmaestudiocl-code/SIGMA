@@ -3578,6 +3578,27 @@ function pendHtml(){
   if(!it.length)return '';
   var g={};it.forEach(function(x){var k=x.t.indexOf('Cita del')===0?'Citas sin cerrar':x.t;g[k]=(g[k]||0)+1});
   return '<details id="opp" style="border:2px solid #ff1f1f;background:#b00000;color:#fff;border-radius:12px;padding:12px;margin:12px 0"><summary style="cursor:pointer"><b>Operaciones pendientes ('+it.length+')</b>'+Object.keys(g).map(function(k){return '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+esc(k)+'</span><b>'+g[k]+'</b></div>'}).join('')+'<div style="margin-top:8px;text-decoration:underline">Ver detalle</div></summary>'+it.map(function(x){return '<div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'+esc(x.n)+'<div>'+esc(x.t)+'</div><button type="button" class="sm" style="color:#fff;text-decoration:underline" data-opp="'+esc(x.k)+'">'+(x.k?'Ver ficha':'Ir a mis citas')+'</button></div>'}).join('')+'</details>'}
+/* Operaciones pendientes de Administración */
+function pendAdm(){
+  var it=[],now=new Date();
+  clientes().forEach(function(c){
+    var st=c.estado,q=c.artista?' · '+c.artista:'',t=!c.consentimiento?'Falta firma del consentimiento':st==='pendiente_admin'?'Fichas por recibir':st==='devuelto'?'Devueltas al tatuador':st==='aprobado'?'':'Fichas por completar';
+    if(t)it.push({n:(c.nombre||'')+q,t:t,g:t,to:st==='pendiente_admin'&&c.consentimiento?'rec':'cli'})});
+  AGL().forEach(function(e){if(e.owner==='ADMIN'||e.hecho||e.noshow||e.tipo==='adv'||e.tipo==='con')return;var f=new Date(e.fecha+'T'+e.fin+':00');if(f<=now&&now-f<60*864e5)it.push({n:(e.titulo||'')+' · '+e.owner,t:'Cita del '+fCL(e.fecha)+' sin cerrar',g:'Citas sin cerrar',to:'ag'})});
+  if(!it.length)return '';
+  var g={};it.forEach(function(x){g[x.g]=(g[x.g]||0)+1});
+  return '<details id="opp2" style="border:2px solid #ff1f1f;background:#b00000;color:#fff;border-radius:12px;padding:12px;margin:12px 0"><summary style="cursor:pointer"><b>Operaciones pendientes ('+it.length+')</b>'+Object.keys(g).map(function(k){return '<div style="display:flex;justify-content:space-between;margin-top:6px"><span>'+esc(k)+'</span><b>'+g[k]+'</b></div>'}).join('')+'<div style="margin-top:8px;text-decoration:underline">Ver detalle</div></summary>'+it.map(function(x){return '<div style="margin-top:12px;border-top:1px solid rgba(255,255,255,.35);padding-top:8px">'+esc(x.n)+'<div>'+esc(x.t)+'</div><button type="button" class="sm" style="color:#fff;text-decoration:underline" data-opa="'+x.to+'">Ir a la sección</button></div>'}).join('')+'</details>'}
+setInterval(function(){try{var m=$('adept')||($('at-dash')&&$('at-dash').parentNode);if(!m)return;var n=pendAdm(),o=$('opp2');if(o&&o._h===n)return;var op=o&&o.open;if(o)o.remove();if(n){m.insertAdjacentHTML('beforebegin',n);$('opp2')._h=n;$('opp2').open=!!op}}catch(x){}},2000);
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-opa]');if(b){var t=$('at-'+b.dataset.opa);if(t)t.click()}});
+/* Al elegir un menú, bajar a su contenido */
+document.addEventListener('click',function(ev){
+  var b=ev.target.closest('button');if(!b)return;
+  if(!(/^(bt|at)-/.test(b.id)||b.closest('#ahdr+.tabs,#tareas,#aareas,#aflow')||b.hasAttribute('data-opa')||b.hasAttribute('data-opp')))return;
+  var box=b.closest('.tabs')||b.parentNode;
+  setTimeout(function(){
+    var t=[].filter.call(document.querySelectorAll('.asep'),function(e){return e.offsetParent})[0];
+    if(!t){if(!box.offsetParent)return;t=box.nextElementSibling;while(t&&!t.offsetParent)t=t.nextElementSibling}
+    if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},200)},true);
 var _ahP=window.__ahP;document.addEventListener('click',function(ev){var b=ev.target.closest('[data-opp]');if(!b)return;try{if(b.dataset.opp){setTab('cli');listaAsig();abrir(b.dataset.opp)}else{setTab('cit');citasLista()}}catch(x){}});
 setInterval(function(){try{var h=$('ahdr');if(!art||!h)return;var n=pendHtml(),o=$('opp');if(o&&o.dataset.h===n)return;var op=o&&o.open;if(o)o.remove();if(n){h.insertAdjacentHTML('beforeend',n);$('opp').dataset.h=n;$('opp').open=!!op}}catch(x){}},2000);
 
