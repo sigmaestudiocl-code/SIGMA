@@ -977,10 +977,10 @@ $("tel").addEventListener("input",function(){var v=this.value,d=v.replace(/\D/g,
 $("e-fnac").insertAdjacentHTML("afterend",'<div id="lkmsg" class="hint hide">🔒 <span id="lkt"></span> <button type="button" class="sm" id="lkno">No soy yo</button></div>');
 var lks=document.createElement("style");lks.textContent="input.lk,select.lk{opacity:.7}";document.head.appendChild(lks);
 function bloquear(on,nm){["rut","ndoc"].forEach(function(id){var e=$(id);e.readOnly=on;e.classList.toggle("lk",on)});
-  var n=$("nombre"),ln=!!(on&&nm);n.readOnly=ln;n.classList.toggle("lk",ln);
+  var n=$("nombre"),ln=false;n.readOnly=ln;n.classList.toggle("lk",ln);
   var fn=$("fnac");fn.readOnly=false;fn.classList.remove("lk");
   $("tdoc").disabled=on;$("tdoc").classList.toggle("lk",on);$("ext").disabled=on;
-  $("lkt").textContent=nm?"Tu documento y tu nombre no se pueden modificar. Tus demás datos ya están cargados: revísalos y corrígelos si es necesario.":"Tu documento está asociado a tu cita. Completa el resto de tus datos.";
+  $("lkt").textContent="Tu documento queda fijo. Puedes completar o corregir los demás datos.";
   $("lkmsg").classList.toggle("hide",!on)}
 var _cg=cargar;
 cargar=function(c){_cg(c);
@@ -1130,8 +1130,8 @@ function listaAsig(){
   setTab('cli');
   var l=clientes().filter(function(c){return c.artista===art.alias||(c.consentimiento&&AGL().some(function(e){return e.owner===art.alias&&e.doc&&e.doc===clave(c)}))}).reverse();
   $('al').innerHTML=l.length?l.map(function(c){
-    var est=!c.consentimiento?'Consentimiento pendiente':({devuelto:'Devuelto por administración',pendiente_admin:'En revisión de administración',aprobado:'Aprobado ✓ comprobante disponible'})[c.estado]||'Listo para atender';
-    return `<div class="tat"><h3>${esc(c.nombre)}${nuevo(c)?'<span class="tag">🔔 Nuevo</span>':''}</h3><div style="color:var(--mut);font-size:14px">${esc(c.folio||'')} · ${esc(c.documento)} · ${est}</div>`+`<button type="button" class="sm" data-rs="${esc(clave(c))}">Resumen</button><div class="hide"></div>`+(c.estado==='aprobado'?(function(){try{return qpFor(c)}catch(x){return ''}})():'')+(c.consentimiento?`<button type="button" class="sm" data-k="${esc(clave(c))}">${c.estado==='aprobado'||c.estado==='pendiente_admin'?'Ver ficha':c.estado==='devuelto'?'Corregir ficha':'Abrir ficha'} →</button>`:'')+'</div>'
+    var est=!c.consentimiento?'Consentimiento pendiente':({devuelto:'Devuelto por administración',pendiente_admin:'En proceso de revisión',aprobado:'Aprobado ✓ comprobante disponible'})[c.estado]||'Listo para atender';
+    return `<div class="tat"><h3>${esc(c.nombre)}${nuevo(c)?'<span class="tag">🔔 Nuevo</span>':''}</h3><div style="color:var(--mut);font-size:14px">${esc(c.folio||'')} · ${esc(c.documento)} · ${est}</div>`+`<button type="button" class="sm" data-rs="${esc(clave(c))}">Resumen</button><div class="hide"></div>`+(c.estado==='aprobado'?(function(){try{return qpFor(c)}catch(x){return ''}})():'')+(c.consentimiento?`<button type="button" class="main" style="display:block;width:100%;margin-top:14px" data-k="${esc(clave(c))}">${c.estado==='aprobado'||c.estado==='pendiente_admin'?'Ver ficha':c.estado==='devuelto'?'Corregir ficha':'Abrir ficha'} →</button>`:'')+'</div>'
   }).join(''):'<div class="hint">No tienes consentimientos aún.</div>';
 }
 $('al').addEventListener('click',function(e){var b=e.target.closest('[data-k]');if(b)abrir(b.dataset.k)});
@@ -1159,7 +1159,7 @@ $('pf').addEventListener('submit',function(ev){
   if(!ok){var b=document.querySelector('#pf .bad');if(b)b.scrollIntoView({block:'center'});return}
   var p={condiciones:cs,condTexto:cs.map(function(i){return CONDS[i]}),ninguna:nin,otras:$('pot').value.trim(),cert:$('pcert').checked,tipo:tw.estilo||'',tam:tw.tam||0,color:tw.color||'',zona:tw.zona||'',obs:$('pobs').value.trim(),anestesia:($('pane').value==='Sí'&&$('pant').value.trim()?'Sí · '+$('pant').value.trim():$('pane').value),anest:($('pane').value==='Sí'?{autoriza:true,firma:pad2.data(),lote:$('pan-lote').value.trim(),vence:$('pan-venc').value,foto:anFoto,ar:anAR,fecha:new Date().toISOString()}:null),artista:art.alias,firmaArtista:fz,fecha:new Date().toISOString()};
   try{var l=clientes();l.forEach(function(x){if(clave(x)===asig){x.procedimiento=p;x.docs=tmpDocs;x.estado='pendiente_admin';x.motivo='';hist(x,'Firmado por el tatuador y enviado a administración',art.alias);noti('ADMIN','Ficha de '+x.nombre+' por recibir ('+art.alias+')')}});localStorage.setItem('clientes',JSON.stringify(l))}catch(e){$('e-pfile').textContent='No hay espacio para guardar: reduce o quita documentos';return}
-  listaAsig();$('amsg').textContent='✓ Ficha firmada y enviada a administración';window.scrollTo(0,0);
+  listaAsig();$('amsg').textContent='✓ Ficha enviada a administración: en proceso de revisión';window.scrollTo(0,0);
 });
 
 // ---- Flujo de recepción ----
@@ -1972,7 +1972,7 @@ function xtra(e,mn,mode){
   var h=rvBtn(e);if(e.contacto&&mn)h+='<div style="margin:6px 0"><button type="button" class="main" data-ctc="'+e.id+'" style="padding:8px 12px'+(e.ctAt?';opacity:.5':'')+'"'+(e.ctAt?' disabled':'')+'>'+(e.ctAt?'✓ Mensaje enviado':'📲 Contactar cliente')+'</button><div class="st">Contacto: '+esc(e.contacto)+(e.ctAt?' · contactado '+fmtF(e.ctAt):'')+'</div></div>';
   if(e.cli){
     var r=cmap()[e.cli];
-    if(r)h+='<button type="button" class="sm" data-agv="'+e.id+'">Ver consentimiento</button> '+(mode==='art'?'<button type="button" class="main" data-agab="'+esc(clave(r))+'" style="padding:8px 12px;margin:6px 0">📋 '+(r.estado==='pendiente_admin'||r.estado==='aprobado'?'Ver ficha':'Completar ficha')+' →</button> ':'');
+    if(r)h+='<button type="button" class="sm" data-agv="'+e.id+'">Ver consentimiento</button> '+(mode==='art'?'<button type="button" class="main" data-agab="'+esc(clave(r))+'" style="display:block;width:100%;padding:12px;margin:10px 0">📋 '+(r.estado==='pendiente_admin'||r.estado==='aprobado'?'Ver ficha':'Completar ficha')+' →</button> ':'');
     if(mode==='art'&&mn){try{h+=qpHTML(e)}catch(x){}}
     if(!r&&mode==='art'&&mn)h+='<button type="button" class="sm" disabled style="opacity:.6;margin:6px 0">📋 Ficha: esperando consentimiento del cliente</button>';
     h+='<div id="agv'+e.id+'"></div>';
@@ -3551,9 +3551,8 @@ $('rut').addEventListener('input',function(){
   if(!Object.keys(d).length){a.textContent='';return}
   if(falta.length){a.style.color='#c98a00';a.textContent='✓ Ya estás registrado/a: cargamos tus datos. Completa solo lo que falta: '+falta.join(', ');autoGo='';return}
   a.style.color='var(--ok)';a.textContent='✓ Ya estás registrado/a: tus datos fueron cargados.';
-  if(autoGo===k||esMenor()||!citaHoy(k)||!$('artista').value)return;
-  autoGo=k;a.textContent='✓ Ya estás registrado/a: pasando al consentimiento…';
-  setTimeout(function(){if(docKey()!==k||$('f').classList.contains('hide'))return;if($('f').requestSubmit)$('f').requestSubmit();else $('f').dispatchEvent(new Event('submit',{cancelable:true}))},600)});
+  try{bloquear(true,false)}catch(e){}
+  a.textContent='✓ Ya estás registrado/a: revisa tus datos, corrige lo que haya cambiado y continúa.'});
 // Si intenta llenar el consentimiento fuera del día de la sesión, se avisa al tatuador para reagendar
 var _ckA=checkAgenda;checkAgenda=function(){var r=_ckA();try{var k=docKey();if(k&&!citaHoy(k)){var e=AGL().filter(function(x){return x.owner!=='ADMIN'&&x.doc===k}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0];if(e)noti(e.owner,'El cliente '+fn(e.titulo)+' intentó llenar el consentimiento fuera del día de su sesión ('+fCL(e.fecha)+'). Reagenda la cita para el día de asistencia.','fd:'+e.id+':'+hoyF())}}catch(x){}return r};
 
