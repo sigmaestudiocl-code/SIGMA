@@ -1214,7 +1214,7 @@ function abrirExtra(c){
   $('alimp').style.display=ro?'none':'';
   renderDocs(ro);
   if(c.estado==='devuelto')top=`<div class="tat" style="border-color:var(--ac)"><b style="color:var(--ac)">Devuelto por administración</b><div style="font-size:14px;margin-top:4px">${esc(c.motivo)}</div><div class="hint">Corrige la ficha, vuelve a firmar y reenvía.</div></div>`;
-  if(c.estado==='pendiente_admin')top='<div class="hint" style="margin:10px 0">En revisión de administración. No se puede editar.</div>';
+  if(c.estado==='pendiente_admin')top='<div class="hint" style="margin:10px 0">En proceso de revisión. No se puede editar.</div>';
   if(c.estado==='aprobado')top=compHTML(c)+'<div class="hint">Comprobante enviado a ti el '+fmtF(c.envios&&c.envios.tatuador)+'.</div>';
   $('pcomp').innerHTML=top;
 }
@@ -1705,7 +1705,7 @@ function mkAg2(root,mode){
   function pay(){
     var c=q('.cdd'),er=c.querySelector('.err'),m=Math.round(+c.querySelector('.ag-pm').value),L=AGL(),x=L.filter(function(e){return String(e.id)===String(S.ed)})[0];
     if(!x||!(m>0)){er.textContent='Ingresa el monto recibido';return}
-    if(!consOk(x)){er.textContent='No se puede contabilizar: el consentimiento debe estar llenado el día de la sesión ('+x.fecha+') y aprobado por administración (salvo reserva con el total pagado)';return}
+    if(!consOk(x)){er.textContent='No se puede contabilizar: el consentimiento debe estar llenado el día de la sesión ('+x.fecha+') y aprobado por administración';return}
     x.pag=(x.pag||[]).concat([{m:m,f:hoyF(),med:c.querySelector('.ag-pmed').value}]);
     if(!sd('agenda',L)){er.textContent='No hay espacio para guardar';return}
     noti('ADMIN',art.alias+' recibió '+clp(m)+' de '+x.titulo+(saldo(x)>0?' · saldo '+clp(saldo(x)):' · pagado'));render();
@@ -3309,7 +3309,7 @@ $('acot2').addEventListener('click',function(ev){
     noti('ADMIN',art.alias+' tomó la cotización "'+e.titulo+'" ('+fCL(e.fecha)+' '+e.ini+')');
     if(AGA)AGA.render();cotRender();return}
   if(b.dataset.cdone&&e&&!e.hecho){
-    if(!consOk(e)){er.textContent='No se puede contabilizar: el consentimiento debe estar llenado el día de la sesión y aprobado por administración (salvo reserva con el total pagado)';return}
+    if(!consOk(e)){er.textContent='No se puede contabilizar: el consentimiento debe estar llenado el día de la sesión y aprobado por administración';return}
     e.hecho=hoyF();sd('agenda',L);var pg=pgL();
     if(!pg.some(function(x){return x.evId===e.id})){var m=Math.round((e.total||0)*.6);pg.push({id:'p'+e.id,evId:e.id,alias:art.alias,cliente:e.titulo,total:e.total||0,monto:m,fecha:e.fecha,vence:day10(e.fecha),pagado:false});pgS(pg);noti('ADMIN','Tatuaje del estudio realizado por '+art.alias+' ('+e.titulo+'): corresponde pagarle '+clp(m)+' (60%) el '+fCL(day10(e.fecha)),'pg:'+e.id)}
     cotRender()}
@@ -3379,7 +3379,7 @@ $('citl').addEventListener('click',function(ev){
     if(bx.innerHTML){bx.innerHTML='';return}
     var e=AGL().filter(function(x){return String(x.id)===bid})[0];if(!e)return;
     if(citBloq(e)){toastUp('No se puede reagendar: la cita está pagada en su totalidad y el cliente firmó el consentimiento');return}
-    bx.innerHTML='<div class="tat" style="margin-top:8px"><b>'+(b.dataset.cre?'Reagendar cita':'Reagendar por no show')+'</b><label>Tipo de reagendamiento</label><select class="ns-p"><option value="">Seleccionar…</option><option value="sin">Sin penalidad (no pierde la reserva)</option><option value="con">Con penalidad (pierde la reserva)</option></select><div class="hint ns-h"></div><label>Nueva fecha</label><input type="date" class="ns-d" min="'+hoyF()+'"><div class="hint ns-av"></div><div class="row"><div><label>Desde</label><select class="ns-i"></select></div><div><label>Hasta</label><select class="ns-f"></select></div></div><div class="err"></div><button type="button" class="main" data-cnsok="'+e.id+'"'+(b.dataset.cre?' data-re="1"':'')+' style="padding:10px">Confirmar reagendamiento</button></div>';
+    bx.innerHTML='<div class="tat" style="margin-top:8px"><b>'+(b.dataset.cre?'Reagendar cita':'Reagendar por no show')+'</b><label>¿Qué pasa con la cita?</label><select class="ns-p"><option value="">Seleccionar…</option><option value="sin">Sin penalidad (no pierde la reserva)</option><option value="con">Con penalidad (pierde la reserva)</option>'+(b.dataset.cre?'':'<option value="pierde">Pierde abono (no reagenda)</option><option value="dev">Devolución de abono (no reagenda)</option>')+'</select><div class="hint ns-h"></div><label>Motivo</label><input class="ns-m" maxlength="200"><div class="ns-w"><label>Nueva fecha</label><input type="date" class="ns-d" min="'+hoyF()+'"><div class="hint ns-av"></div><div class="row"><div><label>Desde</label><select class="ns-i"></select></div><div><label>Hasta</label><select class="ns-f"></select></div></div></div><div class="err"></div><button type="button" class="main" data-cnsok="'+e.id+'"'+(b.dataset.cre?' data-re="1"':'')+' style="padding:10px">Confirmar reagendamiento</button></div>';
     var si=bx.querySelector('.ns-i'),sf=bx.querySelector('.ns-f'),di=bx.querySelector('.ns-d'),av=bx.querySelector('.ns-av');
     var rb=function(){var BZ=nsBusy(di.value,e.id),H=hoursList(),a0=si.value?hm2(si.value):0,lim=1320;BZ.forEach(function(z){if(z[0]>=a0+60&&z[0]<lim)lim=z[0]});nsHoras(sf,si.value?H.filter(function(h){var m=hm2(h);return m>a0&&m<=lim}):[],sf.value)};
     var rs=function(){var d=di.value;if(!d){nsHoras(si,[],'');nsHoras(sf,[],'');av.textContent='Elige una fecha para ver los horarios disponibles.';return}
@@ -3387,7 +3387,7 @@ $('citl').addEventListener('click',function(ev){
       nsHoras(si,F,F.indexOf(si.value)>-1?si.value:'');rb();
       av.textContent=F.length?'Horarios disponibles ese día (inicio): '+F.join(', '):'Sin horarios disponibles ese día: elige otra fecha.'};
     di.addEventListener('change',rs);si.addEventListener('change',rb);rs();
-    bx.querySelector('.ns-p').addEventListener('change',function(){var r=(e.resTot||e.res||0);bx.querySelector('.ns-h').textContent=this.value==='con'?'El cliente pierde la reserva'+(r?' de '+clp(r):'')+'; deberá pagar una nueva reserva para la nueva cita.':this.value==='sin'?'La reserva se mantiene para la nueva fecha.':''});
+    bx.querySelector('.ns-p').addEventListener('change',function(){bx.querySelector('.ns-w').classList.toggle('hide',this.value==='pierde'||this.value==='dev');var r=(e.resTot||e.res||0);bx.querySelector('.ns-h').textContent=this.value==='con'?'El cliente pierde la reserva'+(r?' de '+clp(r):'')+'; deberá pagar una nueva reserva para la nueva cita.':this.value==='sin'?'La reserva se mantiene para la nueva fecha.':''});
     return}
   b=ev.target.closest('[data-cnsok]');if(!b||!art)return;
   var re=!!b.dataset.re,box=b.closest('.tat'),er=box.querySelector('.err'),pen=box.querySelector('.ns-p').value,d=box.querySelector('.ns-d').value,i=box.querySelector('.ns-i').value,f=box.querySelector('.ns-f').value;
@@ -3395,7 +3395,14 @@ $('citl').addEventListener('click',function(ev){
   var L=AGL(),e=L.filter(function(x){return String(x.id)===b.dataset.cnsok})[0];
   if(!e){er.textContent='La cita ya no existe';return}
   if(citBloq(e)){er.textContent='No se puede reagendar: cita pagada en su totalidad y con consentimiento firmado';return}
-  if(!pen){er.textContent='Selecciona con o sin penalidad';return}
+  if(!pen){er.textContent='Selecciona una opción';return}
+  var mot=box.querySelector('.ns-m').value.trim();if(!mot){er.textContent='Indica el motivo';return}
+  if(pen==='pierde'||pen==='dev'){
+    var T2=TC(),c2=T2.filter(function(x){return x.id==='m'+e.id||x.evId===e.id})[0],m2=c2?tpag(c2):0,dv=pen==='dev';
+    if(c2){if(dv&&m2>0)c2.pagos.push({id:e.id+'dv',t:'Devolución',m:-m2,f:hoyF(),med:(c2.pagos[0]||{}).med||'Efectivo'});c2.total=dv?0:m2;c2.retenida=true;c2.titulo+=dv?' (no show · abono devuelto)':' (no show · abono retenido)';sd('tcob',T2)}
+    e.noshow=true;e.hist=(e.hist||[]).concat({t:'noshow',abono:pen,monto:m2,motivo:mot,f:hoyF()});sd('agenda',L);
+    noti('ADMIN',art.alias+': no show de '+e.titulo+' · '+(dv?'devolver abono':'pierde abono')+(m2?' '+clp(m2):' (sin monto registrado aquí: revisar)')+' · Motivo: '+mot);
+    try{citasLista()}catch(x){}try{AGA.render()}catch(x){}try{cobros()}catch(x){}toastUp('✓ No show registrado');return}
   if(!d||!i||!f){er.textContent='Indica nueva fecha y horario';return}
   if(f<=i){er.textContent='El fin debe ser posterior al inicio';return}
   if(i>'21:00'||f>'22:00'){er.textContent='Las citas se registran con inicio entre 09:00 y 21:00 y término hasta las 22:00';return}
@@ -3406,13 +3413,13 @@ $('citl').addEventListener('click',function(ev){
   if(cf){er.textContent='Se cruza con otra cita o bloqueo ('+cf.ini+' a '+cf.fin+')';return}
   var old={f:e.fecha,i:e.ini,t:e.fin},hs=hoyF();
   if(pen==='sin'){
-    e.hist=(e.hist||[]).concat({t:re?'reagenda':'noshow',pen:false,f:hs,de:old});e.fecha=d;e.ini=i;e.fin=f;
+    e.hist=(e.hist||[]).concat({t:re?'reagenda':'noshow',motivo:mot,pen:false,f:hs,de:old});e.fecha=d;e.ini=i;e.fin=f;
     sd('agenda',L);noti('ADMIN',art.alias+' reagendó sin penalidad a '+e.titulo+(re?'':' (no show)')+': '+fCL(d)+' '+i)
   }else{
     var T=TC(),c=T.filter(function(x){return x.id==='m'+e.id})[0],tot=e.total||(c?c.total:0)||((e.res||0)+(e.pend||0)),ret=c?tpag(c):(e.res||0);
-    if(c){c.total=tpag(c);c.titulo=c.titulo+(re?' (reagendada · reserva retenida)':' (no show · reserva retenida)');sd('tcob',T)}
+    if(c){c.total=tpag(c);c.retenida=true;c.titulo=c.titulo+(re?' (reagendada · reserva retenida)':' (no show · reserva retenida)');sd('tcob',T)}
     else if(e.res>0){e.pag=e.pag||[]}
-    var ne=Object.assign({},e,{id:Date.now(),fecha:d,ini:i,fin:f,res:0,resTot:0,resF:'',pend:tot,pag:[],mig:false,hecho:undefined,penal:true,hist:(e.hist||[]).concat({t:re?'reagenda':'noshow',pen:true,f:hs,de:old,perdida:ret})});
+    var ne=Object.assign({},e,{id:Date.now(),fecha:d,ini:i,fin:f,res:0,resTot:0,resF:'',pend:tot,pag:[],mig:false,hecho:undefined,penal:true,hist:(e.hist||[]).concat({t:re?'reagenda':'noshow',pen:true,motivo:mot,f:hs,de:old,perdida:ret})});
     L=L.filter(function(x){return x.id!==e.id});L.push(ne);sd('agenda',L);
     noti('ADMIN',art.alias+' reagendó con penalidad a '+e.titulo+(re?'':' (no show)')+': reserva de '+clp(ret)+' retenida · nueva cita '+fCL(d)+' '+i)}
   try{migPagos()}catch(x){}
@@ -3563,9 +3570,28 @@ consOk=function(x){
   else{tc=x;ev=AGL().filter(function(e){return 'm'+e.id===x.id||e.id===x.evId})[0];if(!ev&&x.cli)ev=AGL().filter(function(e){return e.owner===x.owner&&e.cli===x.cli&&e.fecha<=hs}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0]}
   var tot=(ev&&ev.total)||(tc&&tc.total)||0,res=tc?(tc.pagos||[]).filter(function(p){return p.t==='Reserva'}).reduce(function(a,p){return a+p.m},0):0;
   res=Math.max(res,(ev&&(ev.resTot||ev.res))||0);
-  if(tot>0&&res>=tot)return true;
+  if(tc&&tc.retenida)return true;
   var cli=(ev&&ev.cli)||(tc&&tc.cli),f=ev?ev.fecha:hs;if(!cli)return false;_caT=0;
   return cAll().some(function(c){return clave(c)===cli&&c.consentimiento&&fD(new Date(c.consentimiento.fecha))===f&&(c.aprobacion||c.estado==='aprobado')})};
+
+var _abD=abrir;abrir=function(k){_abD(k);try{
+  var box=$('ptrab'),c=clientes().filter(function(x){return clave(x)===k})[0];if(!box||!c)return;
+  var old=$('pdisw');if(old)old.remove();
+  var ev=AGL().filter(function(e){return e.doc===k&&e.owner===c.artista}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0],fijo=c.estado==='pendiente_admin'||c.estado==='aprobado';
+  box.insertAdjacentHTML('afterend','<div id="pdisw"><label for="pdis">Diseño</label><input id="pdis" maxlength="200" placeholder="Describe el diseño"'+(fijo?' disabled':'')+'>'+(ev&&ev.ref?'<img alt="Diseño de referencia" src="'+esc(ev.ref)+'" style="width:100%;max-height:260px;object-fit:contain;margin-top:8px">':'')+'</div>');
+  $('pdis').value=(c.trabajo&&c.trabajo.diseno)||'';
+  $('pdis').addEventListener('change',function(){var v=this.value.trim(),l=clientes();l.forEach(function(x){if(clave(x)===k){x.trabajo=x.trabajo||{};x.trabajo.diseno=v}});localStorage.setItem('clientes',JSON.stringify(l))});
+}catch(x){}};
+function pendHtml(){
+  var it=[],now=new Date();
+  clientes().filter(function(c){return c.artista===art.alias}).forEach(function(c){
+    var st=c.estado,t=!c.consentimiento?'Falta firma del consentimiento':st==='pendiente_admin'?'En proceso de revisión':st==='devuelto'?'Ficha devuelta: corregir':st==='aprobado'?'':'Ficha por completar';
+    if(t)it.push({n:c.nombre,t:t,k:c.consentimiento?clave(c):''})});
+  AGL().forEach(function(e){if(e.owner!==art.alias||e.hecho||e.noshow||e.tipo==='adv'||e.tipo==='con')return;var f=new Date(e.fecha+'T'+e.fin+':00');if(f<=now&&now-f<60*864e5)it.push({n:e.titulo,t:'Cita del '+fCL(e.fecha)+' sin cerrar: contabilizar o registrar no show',k:''})});
+  if(!it.length)return '';
+  return '<div id="opp" style="border:2px solid #e0a100;background:rgba(224,161,0,.12);border-radius:12px;padding:12px;margin:12px 0"><b>Operaciones pendientes ('+it.length+')</b>'+it.map(function(x){return '<div style="margin-top:10px">'+esc(x.n)+'<div class="hint">'+esc(x.t)+'</div><button type="button" class="sm" data-opp="'+esc(x.k)+'">'+(x.k?'Ver ficha':'Ir a mis citas')+'</button></div>'}).join('')+'</div>'}
+var _ahP=window.__ahP;document.addEventListener('click',function(ev){var b=ev.target.closest('[data-opp]');if(!b)return;try{if(b.dataset.opp){setTab('cli');listaAsig();abrir(b.dataset.opp)}else{setTab('cit');citasLista()}}catch(x){}});
+setInterval(function(){try{var h=$('ahdr');if(!art||!h)return;var n=pendHtml(),o=$('opp');if(o&&o.dataset.h===n)return;if(o)o.remove();if(n){h.insertAdjacentHTML('beforeend',n);$('opp').dataset.h=n}}catch(x){}},2000);
 
 // Tatuajes del estudio terminados: ingreso del estudio, 60% retenido para el artista y pago pendiente en su fecha
 function estSweep(){try{var L=AGL(),now=new Date(),pg=pgL(),ch=false,pc=false;
