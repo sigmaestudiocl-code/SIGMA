@@ -306,7 +306,7 @@ SB.after=function(){
       if(d.exists){
         var x=d.data()||{},f=String(x.f||''),o=String(x.o||'').slice(0,60),i=String(x.i||'').slice(0,10);
         if(/^\d{4}-\d\d-\d\d$/.test(f)&&o){
-          A.push({id:'r'+Date.now(),owner:o,doc:k,fecha:f,ini:i,estilo:'',tam:0,color:'',zona:'',__r:1});
+          A.push({id:'r'+Date.now(),owner:o,doc:k,titulo:'',fecha:f,ini:i,estilo:'',tam:0,color:'',zona:'',__r:1});
           var T=jget('tatuadores','[]');
           if(!T.some(function(t){return t.alias===o})){T.push({alias:o,nombre:o});localStorage.setItem('tatuadores',JSON.stringify(T))}
         }
@@ -891,7 +891,7 @@ var DB="Arica y Parinacota:Arica,Camarones,Putre,General Lagos;Tarapacá:Iquique
 var R=[],C={};
 DB.split(";").forEach(function(s){var p=s.split(":");R.push(p[0]);p[1].split(",").forEach(function(c){(C[c]=C[c]||[]).push(p[0])})});
 var $=function(i){return document.getElementById(i)};
-var norm=function(s){return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()};
+var norm=function(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase().trim()};
 
 R.forEach(function(r){var o=document.createElement("option");o.value=r;o.textContent=r;$("region").appendChild(o)});
 function fillList(){
@@ -2821,7 +2821,7 @@ $('cf').addEventListener('submit',function(ev){
   ok=setErr('firma',firmado?'':'Falta la firma del cliente')&&ok;
   if(!ok)return;
   var ev0=citaHoy(cur.clave);if(!ev0){setErr('firma',msgFecha(cur.clave)+' No puedes firmar el consentimiento.');try{$('e-firma').scrollIntoView({block:'center'})}catch(x){}return}var reg={aprobado:true,fecha:new Date().toISOString(),firma:(window.__sigSmall?window.__sigSmall(cv):cv.toDataURL('image/png')),fotos:$('fotos').checked,datos:'Ley 19.628 mod. Ley 21.719',datosAcepta:$('datos').checked};
-  try{var l=JSON.parse(localStorage.getItem('clientes')||'[]');l.forEach(function(x){if(clave(x)===cur.clave){x.consentimiento=reg;x.trabajo={estilo:ev0.estilo||'',tam:ev0.tam||0,color:ev0.color||'',zona:ev0.zona||''};x.estado='firmado_cliente';x.vistoArt=false;hist(x,'Consentimiento firmado por el cliente','Cliente');noti(x.artista,'Nuevo consentimiento firmado por '+x.nombre+' ('+x.folio+')'+matchTxt(x))}});localStorage.setItem('clientes',JSON.stringify(l))}catch(e){}
+  try{var l=JSON.parse(localStorage.getItem('clientes')||'[]');l.forEach(function(x){if(clave(x)===cur.clave){x.consentimiento=reg;x.trabajo={estilo:ev0.estilo||'',tam:ev0.tam||0,color:ev0.color||'',zona:ev0.zona||''};x.estado='firmado_cliente';x.vistoArt=false;hist(x,'Consentimiento firmado por el cliente','Cliente');try{noti(x.artista,'Nuevo consentimiento firmado por '+x.nombre+' ('+x.folio+')'+matchTxt(x))}catch(n){}}});localStorage.setItem('clientes',JSON.stringify(l))}catch(e){}
   $('cf').classList.add('hide');
   finCliente(cur);var _x='<div class="ok"><h2>✓ Consentimiento firmado</h2><dl><dt>Folio</dt><dd>'+esc(cur.folio)+'</dd><dt>Cliente</dt><dd>'+esc(cur.nombre)+'</dd><dt>Documento</dt><dd>'+esc(cur.documento)+'</dd><dt>Artista</dt><dd>'+esc(cur.artista)+'</dd><dt>Fecha</dt><dd>'+new Date().toLocaleString('es-CL')+'</dd><dt>Firma</dt><dd><img alt="Firma" src="'+reg.firma+'" style="width:100%;max-width:260px;background:#fff;border-radius:6px"></dd></dl></div>';
   window.scrollTo(0,0);
