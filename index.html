@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 B</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 C</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -3710,23 +3710,24 @@ var _cx9=cfgExtra;cfgExtra=function(){_cx9();var a=$('aper');if(!a||$('ce1')||!a
 [['alg','bioLa','fgA','fgAp'],['lg','bioLg','fgG','fgGp']].forEach(function(r){var f=$(r[0]);if(f)f.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="sm" id="'+r[1]+'">👆 Ingresar con huella</button><button type="button" class="sm" id="'+r[2]+'">Olvidé mi clave</button></div><div id="'+r[3]+'"></div>')});
 var FG=null;
 function fgRender(m){var box=$(m==='A'?'fgAp':'fgGp');if(box.innerHTML){box.innerHTML='';return}FG={m:m,box:box};
-  box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><div class="hint">Te enviaremos un código de validación al correo registrado.</div><label>'+(m==='A'?'Usuario (alias)':'Usuario administrador')+'</label><input id="fgu" autocomplete="off"><label>Correo registrado</label><input id="fge" type="email" autocomplete="off"><button type="button" class="main" id="fg1" style="margin-top:8px">Enviar código al correo</button><div class="err" id="fgm"></div><div id="fgs2"></div></div>'}
-function fgSend(){var u=$('fgu').value.trim(),em=$('fge').value.trim().toLowerCase(),er=$('fgm'),reg='';
-  if(!u||!okMail(em)){er.textContent='Completa usuario y correo válido';return}
-  if(FG.m==='A'){var t=getT().filter(function(x){return norm(x.alias)===norm(u)})[0];reg=t&&(t.correo||t.email)?(t.correo||t.email).toLowerCase():''}else reg=(cfgE().email||'').toLowerCase();
-  if(!reg){er.textContent=FG.m==='A'?'No tienes correo registrado: pide al estudio que lo registre.':'Primero registra el correo del estudio en Configuración.';return}
-  if(reg!==em||(FG.m==='A'&&!getT().some(function(x){return norm(x.alias)===norm(u)}))){er.textContent='Los datos no coinciden con los registrados';return}
-  var code=String(Math.floor(100000+Math.random()*900000));
-  sha(code+':'+norm(u)).then(function(h){FG.h=h;FG.u=u;FG.exp=Date.now()+9e5;FG.n=0;
-    omail(reg,'','Código de validación · Sigma Tattoo Studio','Tu código para restablecer la clave es: '+code+'\n\nVence en 15 minutos. Si no lo solicitaste, ignora este mensaje.');
-    er.textContent='';$('fgs2').innerHTML='<div class="hint">Se abrió un correo con tu código. Envíalo a tu casilla, ábrelo y escribe el código aquí.</div><label>Código recibido</label><input id="fgc" inputmode="numeric" maxlength="6"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg2" style="margin-top:8px">Cambiar clave</button>';try{scanEye()}catch(x){}})}
-function fgDo(){var er=$('fgm'),c=$('fgc').value.trim(),p1=$('fgp1').value,p2=$('fgp2').value;
-  if(!FG||!FG.h||Date.now()>FG.exp){er.textContent='El código venció: solicita uno nuevo';return}if(FG.n>=5){er.textContent='Demasiados intentos: solicita un código nuevo';return}
-  if(p1.length<6||p1!==p2){er.textContent='La clave debe tener mínimo 6 caracteres y coincidir';return}
-  sha(c+':'+norm(FG.u)).then(function(h){if(h!==FG.h){FG.n++;er.textContent='Código incorrecto';return}
-    if(FG.m==='A'){return sha(norm(FG.u)+':'+p1).then(function(nh){var T=getT();T.forEach(function(x){if(norm(x.alias)===norm(FG.u))x.hash=nh});setT(T);done()})}
-    return sha(FG.u.trim().toUpperCase()+':'+p1).then(function(nh){localStorage.setItem('admHash',nh);done()})});
-  function done(){FG.box.innerHTML='<div class="hint">✓ Clave actualizada. Ya puedes ingresar.</div>';FG=null}}
+  box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><div class="hint">Confirma tu identidad con la contraseña de tu cuenta de “Acceso del personal”. Si no la recuerdas, pide el enlace a tu correo.</div><label>'+(m==='A'?'Usuario (alias)':'Usuario administrador')+'</label><input id="fgu" autocomplete="off"><label>Contraseña de tu cuenta</label><input id="fge" type="password" autocomplete="current-password"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg1" style="margin-top:8px">Cambiar clave</button> <button type="button" class="sm" id="fg2">Enviarme el enlace al correo</button><div class="err" id="fgm"></div></div>'}
+function fgUser(){try{var u=firebase.auth().currentUser;return u&&!u.isAnonymous&&u.email?u:null}catch(e){return null}}
+var FGNO='Este equipo no tiene tu sesión del personal. Pide a administración que te asigne una clave nueva.';
+function fgSend(){var er=$('fgm'),u=fgUser(),al=$('fgu').value.trim(),p1=$('fgp1').value,F=FG;
+  if(!u){er.textContent=FGNO;return}
+  if(!al||!$('fge').value){er.textContent='Completa usuario y contraseña';return}
+  if(p1.length<6||p1!==$('fgp2').value){er.textContent='La clave debe tener mínimo 6 caracteres y coincidir';return}
+  u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,$('fge').value)).then(function(){
+    return firebase.firestore().collection('staff').doc(u.email.toLowerCase()).get()}).then(function(d){
+    var adm=!!(d.exists&&d.data().rol==='admin'),t=getT().filter(function(x){return norm(x.alias)===norm(al)})[0];
+    var ok=F.m==='A'?!!t&&(adm||String(t.correo||t.email||'').toLowerCase()===u.email.toLowerCase()):adm;
+    if(!ok){er.textContent='Tu cuenta no puede cambiar la clave de ese usuario';return}
+    return sha((F.m==='A'?norm(al):al.toUpperCase())+':'+p1).then(function(h){
+      if(F.m==='A'){var T=getT();T.forEach(function(x){if(norm(x.alias)===norm(al))x.hash=h});setT(T)}else localStorage.setItem('admHash',h);
+      F.box.innerHTML='<div class="hint">✓ Clave actualizada. Ya puedes ingresar.</div>';FG=null})
+  }).catch(function(){er.textContent='No se pudo confirmar tu identidad: revisa la contraseña y la conexión'})}
+function fgDo(){var er=$('fgm'),u=fgUser();if(!u){er.textContent=FGNO;return}
+  firebase.auth().sendPasswordResetEmail(u.email).then(function(){er.textContent='Enlace enviado a '+u.email+'. Crea la contraseña y vuelve aquí.'}).catch(function(){er.textContent='No se pudo enviar el correo'})}
 
 // ===== v3: PDF de consentimiento con logo + envío a cliente y tatuador =====
 function logoD(){return new Promise(function(res){var v=getComputedStyle(document.documentElement).getPropertyValue('--logo'),m=/url\(["']?(data:[^"')]+)["']?\)/.exec(v);if(!m){var q=document.querySelector('.logo-s');m=q&&/url\(["']?(data:[^"')]+)["']?\)/.exec(getComputedStyle(q).backgroundImage)}if(!m)return res(null);var i=new Image();i.onload=function(){res({d:m[1],w:i.width,h:i.height})};i.onerror=function(){res(null)};i.src=m[1]})}
