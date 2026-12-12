@@ -3335,7 +3335,7 @@ citasLista=function(){
     return '<h2 style="font-size:15px;margin:14px 0 4px;text-transform:capitalize">'+new Date(d+'T00:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long'})+'</h2>'+
     AL.filter(function(a){return a.fecha===d}).map(function(a){return '<div class="mv"><div>'+tpIc(a)+'<b>'+TPN[a.tipo]+'</b> · '+esc(a.titulo)+' <span class="st">'+(a.ini==='00:00'&&a.fin==='23:59'?'todo el día':a.ini+'–'+a.fin)+'</span></div></div>'}).join('')+
     L.filter(function(e){return e.fecha===d}).map(function(e){var df=new Date(e.fecha+'T'+e.ini+':00')-now,rm=df<=0?'En curso':df<=864e5?'Recordatorio 24 h enviado':'Recordatorio 24 h antes';
-      return '<div class="mv" style="border-left:3px solid '+colorOf(e.owner)+';padding-left:8px;flex-wrap:wrap"><div><b>'+e.ini+' – '+e.fin+'</b> · '+esc(e.titulo)+(e.gratis?' · 🎁 '+(e.gratis==='sesion'?'Sesión gratuita':'Retoque gratuito'):'')+(e.via==='estudio'?' · 🎨 Estudio':'')+(e.estilo?'<div class="st">'+esc(e.estilo)+' · '+e.tam+' cm · '+esc(e.color)+' · '+esc(e.zona)+'</div>':'')+'<div class="st">⏰ '+rm+'</div>'+consBadge(e)+'</div><button type="button" class="sm" data-cvi="'+e.id+'">Ver</button>'+(citBloq(e)?'<span class="st">🔒 Pagada y con consentimiento: no se puede reagendar</span>':'<button type="button" class="sm" data-cre="'+e.id+'">Reagendar</button>')+'<div class="cvd hide" id="cvd'+e.id+'" style="flex-basis:100%;width:100%"></div></div>'}).join('')}).join(''):'<div class="hint">No tienes citas próximas. Usa "+ Agregar cita" en Agenda.</div>';
+      return '<div class="mv" style="border-left:3px solid '+colorOf(e.owner)+';padding-left:8px;flex-wrap:wrap"><div><b>'+e.ini+' – '+e.fin+'</b> · '+esc(e.titulo)+(e.gratis?' · 🎁 '+(e.gratis==='sesion'?'Sesión gratuita':'Retoque gratuito'):'')+(e.via==='estudio'?' · 🎨 Estudio':'')+(e.estilo?'<div class="st">'+esc(e.estilo)+' · '+e.tam+' cm · '+esc(e.color)+' · '+esc(e.zona)+'</div>':'')+'<div class="st">⏰ '+rm+'</div>'+consBadge(e)+'</div><button type="button" class="sm" data-cvi="'+e.id+'">Ver</button>'+(citBloq(e)?'<span class="st">🔒 Pagada y con consentimiento: no se puede reagendar</span>':'<button type="button" class="sm" data-cre="'+e.id+'">Acciones</button>')+'<div class="cvd hide" id="cvd'+e.id+'" style="flex-basis:100%;width:100%"></div></div>'}).join('')}).join(''):'<div class="hint">No tienes citas próximas. Usa "+ Agregar cita" en Agenda.</div>';
 };
 
 // ---- Cambios: citas inline, ver disponibilidad y tomar oferta desde agenda ----
@@ -3347,22 +3347,9 @@ function citDet(e){
   if(tc)h+='<dt>Saldo</dt><dd>'+clp(Math.max(0,tsal(tc)))+'</dd>';
   if(e.nota)h+='<dt>Nota</dt><dd>'+esc(e.nota)+'</dd>';
   h+='<dt>Consentimiento</dt><dd>'+(r?'✓ Firmado '+new Date(r.consentimiento.fecha).toLocaleDateString('es-CL'):'<span style="color:var(--ac)">⚠ Pendiente: se debe llenar el día de la sesión para contabilizar</span>')+'</dd></dl>';
-  return '<div class="tat" style="margin-top:8px">'+h+'<button type="button" class="sm" data-cv="'+e.fecha+'">Editar en agenda</button>'+(new Date(e.fecha+'T'+e.ini+':00')<=new Date()&&!e.hecho&&!citBloq(e)?' <button type="button" class="sm" data-cns="'+e.id+'">Cliente no llegó (no show)</button><div class="nsf" id="nsf'+e.id+'"></div>':'')+'</div>'}
-$('citl').addEventListener('click',function(ev){var b=ev.target.closest('[data-cvi]');if(!b)return;var bx=$('cvd'+b.dataset.cvi);if(!bx)return;if(bx.innerHTML){bx.innerHTML='';bx.classList.add('hide');b.textContent='Ver';return}var e=AGL().filter(function(x){return String(x.id)===b.dataset.cvi})[0];if(!e)return;bx.innerHTML=citDet(e);bx.classList.remove('hide');b.textContent='Ocultar'});
-$('acot2').addEventListener('click',function(ev){var b=ev.target.closest('[data-cvd]');if(!b||!art)return;setTab('ag');AGA.go(b.dataset.cvd);var d=$('aag').querySelector('.cdd');if(d)d.scrollIntoView({behavior:'smooth',block:'start'})});
-$('aag').addEventListener('click',function(ev){
-  var b=ev.target.closest('[data-cotag]');if(!b||!art)return;
-  var L=AGL(),e=L.filter(function(x){return String(x.id)===b.dataset.cotag})[0],m='';
-  if(!e||e.owner!=='ADMIN'||e.tipo!=='tat')m='Esta oferta ya no está disponible';
-  else if(typeof bloqueada==='function'&&bloqueada(art.alias))m=bqMsg('Tu agenda está deshabilitada: paga tu spot para tomar ofertas');
-  else{var ids=[art.alias,'ADMIN'],p=partnerOf(art.alias);if(p)ids.push(p.alias);
-    var cf=L.filter(function(x){return x.id!==e.id&&ids.indexOf(x.owner)>-1&&x.fecha===e.fecha&&e.ini<x.fin&&e.fin>x.ini&&x.tipo!=='adv'&&x.tipo!=='con'&&!(x.owner==='ADMIN'&&x.tipo==='tat')})[0];
-    if(cf)m='No puedes tomarla: se cruza con '+(cf.owner==='ADMIN'?'un bloqueo del estudio':'una cita')+' de '+cf.ini+' a '+cf.fin}
-  if(m){toastUp(m);return}
-  e.owner=art.alias;e.via='estudio';e.tomada=new Date().toISOString();e.cli=e.doc;sd('agenda',L);
-  noti('ADMIN',art.alias+' tomó la cotización "'+e.titulo+'" ('+fCL(e.fecha)+' '+e.ini+')');
-  AGA.render();try{cotRender()}catch(x){}try{citasLista()}catch(x){}toastUp('✓ Oferta tomada: quedó en tu agenda')});
-
+  var ini=new Date(e.fecha+'T'+e.ini+':00')<=new Date(),est=e.noshow?'No show':r?'Consentimiento firmado':'Sin consentimiento';
+  if(!e.noshow&&ini)est+=e.hecho?' · Contabilizada':' · Sesión sin cerrar';
+  return '<div class="tat" style="margin-top:8px">'+h.replace('<dl>','<dl><dt>Estado</dt><dd><b>'+est+'</b></dd>')+'</div>'}
 // ---- No show: reagendar con o sin penalidad ----
 function nsBusy(d,id){if(!d)return [];var ids=[art.alias,'ADMIN'],p=partnerOf(art.alias);if(p)ids.push(p.alias);return AGL().filter(function(x){return x.id!==id&&ids.indexOf(x.owner)>-1&&x.fecha===d&&x.tipo!=='adv'&&x.tipo!=='con'&&!(x.owner==='ADMIN'&&x.tipo==='tat')}).map(function(x){return [hm2(x.ini),hm2(x.fin)]})}
 function citBloq(e){
@@ -3379,7 +3366,7 @@ $('citl').addEventListener('click',function(ev){
     if(bx.innerHTML){bx.innerHTML='';return}
     var e=AGL().filter(function(x){return String(x.id)===bid})[0];if(!e)return;
     if(citBloq(e)){toastUp('No se puede reagendar: la cita está pagada en su totalidad y el cliente firmó el consentimiento');return}
-    bx.innerHTML='<div class="tat" style="margin-top:8px"><b>'+(b.dataset.cre?'Reagendar cita':'Reagendar por no show')+'</b><label>¿Qué pasa con la cita?</label><select class="ns-p"><option value="">Seleccionar…</option><option value="sin">Sin penalidad (no pierde la reserva)</option><option value="con">Con penalidad (pierde la reserva)</option>'+(b.dataset.cre?'':'<option value="pierde">Pierde abono (no reagenda)</option><option value="dev">Devolución de abono (no reagenda)</option>')+'</select><div class="hint ns-h"></div><label>Motivo</label><input class="ns-m" maxlength="200"><div class="ns-w"><label>Nueva fecha</label><input type="date" class="ns-d" min="'+hoyF()+'"><div class="hint ns-av"></div><div class="row"><div><label>Desde</label><select class="ns-i"></select></div><div><label>Hasta</label><select class="ns-f"></select></div></div></div><div class="err"></div><button type="button" class="main" data-cnsok="'+e.id+'"'+(b.dataset.cre?' data-re="1"':'')+' style="padding:10px">Confirmar reagendamiento</button></div>';
+    bx.innerHTML='<div class="tat" style="margin-top:8px"><b>'+'Acciones de la cita'+'</b><label>¿Qué pasa con la cita?</label><select class="ns-p"><option value="">Seleccionar…</option><option value="sin">Reagendar sin penalidad</option><option value="con">Reagendar con penalidad (pierde abono)</option><option value="pierde">No show: pierde abono</option><option value="dev">No show: devolución de abono</option></select><div class="hint ns-h"></div><label>Motivo</label><input class="ns-m" maxlength="200"><div class="ns-w"><label>Nueva fecha</label><input type="date" class="ns-d" min="'+hoyF()+'"><div class="hint ns-av"></div><div class="row"><div><label>Desde</label><select class="ns-i"></select></div><div><label>Hasta</label><select class="ns-f"></select></div></div></div><div class="err"></div><button type="button" class="sm" data-cv="'+e.fecha+'">Editar en agenda</button> <button type="button" class="main" data-cnsok="'+e.id+'"'+(b.dataset.cre?' data-re="1"':'')+' style="padding:10px">Confirmar reagendamiento</button></div>';
     var si=bx.querySelector('.ns-i'),sf=bx.querySelector('.ns-f'),di=bx.querySelector('.ns-d'),av=bx.querySelector('.ns-av');
     var rb=function(){var BZ=nsBusy(di.value,e.id),H=hoursList(),a0=si.value?hm2(si.value):0,lim=1320;BZ.forEach(function(z){if(z[0]>=a0+60&&z[0]<lim)lim=z[0]});nsHoras(sf,si.value?H.filter(function(h){var m=hm2(h);return m>a0&&m<=lim}):[],sf.value)};
     var rs=function(){var d=di.value;if(!d){nsHoras(si,[],'');nsHoras(sf,[],'');av.textContent='Elige una fecha para ver los horarios disponibles.';return}
