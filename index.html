@@ -272,7 +272,7 @@ SB.kiosk=function(){
   if(SB.mode!=='staff')try{localStorage.setItem('agenda',JSON.stringify(jget('agenda','[]').filter(function(e){return !(e&&e.__r)})))}catch(e){}
   try{if(typeof irInicio==='function')irInicio()}catch(e){}
   try{if(typeof buscar==='function')buscar=function(){return null}}catch(e){}
-  try{if(typeof irA==='function')irA('cli')}catch(e){}
+  /* la tablet parte en el menú principal */
   function pend(){return SB.pending?SB.pending():(window.__kvPending?window.__kvPending():0)}
   function safeReload(){if(pend()>0&&waited<(SB.mode==='staff'?600:90)){waited+=2;setTimeout(safeReload,2000);return}location.reload()}
   function arm(){clearTimeout(idleT);idleT=setTimeout(function(){
@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 E</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 F</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
