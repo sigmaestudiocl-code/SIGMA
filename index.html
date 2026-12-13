@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 H</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 J</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -5270,6 +5270,47 @@ window.__nuevaClave=function(alias,prov){var box=$('fgAp');
       var txt=it.firstChild?it.textContent:'',r=R.filter(function(x){return x[0].test(txt)})[0];if(!r||!r[1])return;
       var b=document.createElement('button');b.type='button';b.className='sm';b.dataset.go=r[1];b.textContent='Ir a la acción →';it.appendChild(b)})},0)});
   pan.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;var t=document.getElementById(b.dataset.go);pan.classList.add('hide');if(t)t.click()});
+})();
+</script>
+<style>#vit{position:fixed;inset:0;z-index:99999;background:#0e0e10;color:#f2efe9;overflow:auto;padding:16px}#vit .w{max-width:640px;margin:auto}#vit .card{border:1px solid #333;border-radius:16px;padding:14px;margin:14px 0;background:#17171a}#vit .av{width:84px;height:84px;border-radius:50%;object-fit:cover;background:#333;flex:none}#vit .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}#vit .g img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}#vit button,#vit a.b{font:inherit;border:1px solid #555;border-radius:10px;background:none;color:#f2efe9;padding:10px 12px;text-decoration:none;display:inline-block}#vit button.on,#vit a.b{background:#f2efe9;color:#111}#vit{display:flex;flex-direction:column}#vit>#vx{align-self:flex-start;flex:none}#vit [hidden]{display:none!important}
+#vs{flex:1;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory}#vd{flex:1;min-height:0;overflow-y:auto}
+#vit .pn{flex:0 0 100%;scroll-snap-align:start;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;overflow-y:auto}#vit .pn>*{flex:none}#vit .pn h2,#vit .pn p{margin:0}
+#vit .pn .av{width:min(78vw,340px,44vh);height:min(78vw,340px,44vh)}#vit .pn footer{margin-top:auto;width:100%;border-top:1px solid #333;padding-top:8px;font-size:14px}#vit .tb{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+</style>
+<script>/* Página de artistas y portafolio */
+(function(){
+  var $i=function(i){return document.getElementById(i)},E=function(s){return String(s||'').replace(/[&<>"']/g,function(c){return '&#'+c.charCodeAt(0)+';'})};
+  var IMG=function(s){return /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+\/=]+$/.test(s||'')?s:''};
+  var slug=function(a){return 'perfil_'+String(a).normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'-')};
+  function db(){var a=firebase.apps.filter(function(x){return x.name==='[DEFAULT]'})[0];if(!a){window.__claveAuth();a=firebase.app('clave')}
+    var au=a.auth();return new Promise(function(ok){var off=au.onAuthStateChanged(function(u){setTimeout(function(){off()},0);ok(u)})}).then(function(u){return u||au.signInAnonymously()}).then(function(){return a.firestore()})}
+  function shrink(file,max){return new Promise(function(ok,no){var r=new FileReader();r.onerror=no;r.onload=function(){var im=new Image();im.onerror=no;im.onload=function(){var k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(file)})}
+  /* Vista pública: un panel por artista (deslizar a la izquierda) y catálogo al entrar */
+  function abrir(){var v=document.createElement('div');v.id='vit';v.innerHTML='<button type="button" id="vx">← Inicio</button><div id="vs">Cargando…</div><div id="vd" hidden></div>';document.body.appendChild(v);
+    $i('vx').onclick=function(){if(!$i('vd').hidden){$i('vd').hidden=true;$i('vs').hidden=false}else v.remove()};
+    db().then(function(d){return d.doc('publico/artistas').get().then(function(s){var l=(s.data()||{}).l||[];return Promise.all(l.map(function(t){return d.doc('publico/'+slug(t.alias)).get().then(function(p){return p.data()})}))})}).then(function(L){
+      L=L.filter(Boolean);var S=$i('vs'),V=$i('vd');S.textContent=L.length?'':'Aún no hay perfiles publicados.';
+      L.forEach(function(p,n){var tel=String(p.tel||'').replace(/\D/g,''),ig=String(p.ig||'').replace(/[^A-Za-z0-9._]/g,'');if(tel.length===8)tel='569'+tel;else if(tel.length===9)tel='56'+tel;
+        var c=document.createElement('section');c.className='pn';c.innerHTML=(IMG(p.foto)?'<img class="av" alt="" src="'+p.foto+'">':'<div class="av"></div>')+'<h2>'+E(p.alias)+'</h2><div>'+E(p.estilo)+'</div><p>'+E(p.bio)+'</p><button type="button" class="on">Entrar</button><footer><b>Contacto</b><div>'+(tel?'WhatsApp +'+tel:'')+(ig?' · @'+ig:'')+'</div><div>'+(n<L.length-1?'← Desliza hacia la izquierda':L.length>1?'Desliza a la derecha para volver →':'')+'</div></footer>';
+        c.querySelector('button').onclick=function(){
+          V.innerHTML='<h2>'+E(p.alias)+'</h2><h3>Diseños disponibles</h3><div class="tb"></div><div class="g"></div>';S.hidden=true;V.hidden=false;
+          var ds=(p.disenos||[]).filter(function(x){return x.disp}),tb=V.querySelector('.tb'),g=V.querySelector('.g');if(!ds.length)g.textContent='Sin diseños disponibles por ahora.';
+          ds.map(function(x){return x.cat}).filter(function(x,i,a){return a.indexOf(x)===i}).forEach(function(cat,i){var bt=document.createElement('button');bt.type='button';bt.textContent=cat;tb.appendChild(bt);
+            bt.onclick=function(){[].forEach.call(tb.children,function(x){x.className=x===bt?'on':''});g.innerHTML='';ds.filter(function(x){return x.cat===cat}).forEach(function(x){var f=document.createElement('div');f.innerHTML=(IMG(x.img)?'<img alt="" src="'+x.img+'">':'')+'<div>'+E(x.nom)+'</div>'+(tel?'<a class="b" target="_blank" rel="noopener" href="https://wa.me/'+tel+'?text='+encodeURIComponent('Hola '+p.alias+', quiero agendar el diseño "'+x.nom+'" ('+x.cat+').')+'">Agendar diseño</a>':'');g.appendChild(f)})};if(!i)bt.onclick()})};
+        S.appendChild(c)})
+    }).catch(function(){$i('vs').textContent='No se pudieron cargar los artistas. Revisa la conexión.'})}
+  /* Edición por el tatuador: pestaña Configuración */
+  function editor(){var h=$i('aper');if(!h||!art)return;var old=$i('mpp');if(old)old.remove();var al=art.alias,p={alias:al,disenos:[]};
+    var b=document.createElement('div');b.className='tat';b.id='mpp';b.innerHTML='<b>Mi página pública</b><div class="hint">Todo lo que publiques aquí lo puede ver cualquier persona.</div><label>Foto de perfil</label><input type="file" accept="image/*" id="pf0"><label>Estilo de tatuaje</label><input id="pf1" maxlength="80"><label>Presentación</label><textarea id="pf2" maxlength="400" rows="3"></textarea><label>WhatsApp para agendar</label><input id="pf3" type="tel" maxlength="16"><label>Instagram (usuario)</label><input id="pf4" maxlength="30"><b>Portafolio</b><div id="pfl"></div><label>Categoría</label><select id="pf5"><option>Flashes</option><option>Realismo</option><option>Lettering</option><option>Trabajos realizados</option><option>Otras</option></select><label>Nombre del diseño</label><input id="pf6" maxlength="60"><label>Imagen</label><input type="file" accept="image/*" id="pf7"><button type="button" class="main" id="pfs" style="margin-top:10px" disabled>Publicar cambios</button><div class="err" id="pfm"></div>';
+    h.appendChild(b);var m=function(t){$i('pfm').textContent=t};
+    function lista(){var l=$i('pfl');l.innerHTML='';p.disenos.forEach(function(x,i){var r=document.createElement('div');r.style.cssText='display:flex;gap:8px;align-items:center;margin:6px 0';r.innerHTML=(IMG(x.img)?'<img alt="" src="'+x.img+'" style="width:48px;height:48px;object-fit:cover">':'')+'<span style="flex:1">'+E(x.nom)+' · '+E(x.cat)+'</span><button type="button" class="sm">'+(x.disp?'Disponible':'No disponible')+'</button><button type="button" class="sm">Quitar</button>';var k=r.querySelectorAll('button');k[0].onclick=function(){x.disp=!x.disp;lista()};k[1].onclick=function(){p.disenos.splice(i,1);lista()};l.appendChild(r)})}
+    db().then(function(d){return d.doc('publico/'+slug(al)).get()}).then(function(s){if(s.exists)p=s.data();p.disenos=p.disenos||[];$i('pf1').value=p.estilo||'';$i('pf2').value=p.bio||'';$i('pf3').value=p.tel||'';$i('pf4').value=p.ig||'';lista();$i('pfs').disabled=false}).catch(function(){m('No se pudo cargar tu página: revisa la conexión y vuelve a entrar.')});
+    $i('pfs').onclick=function(){var f0=$i('pf0').files[0],f7=$i('pf7').files[0],nom=$i('pf6').value.trim();if(f7&&!nom){m('Escribe el nombre del diseño');return}m('Publicando…');
+      Promise.all([f0?shrink(f0,400):null,f7?shrink(f7,700):null]).then(function(r){var q=JSON.parse(JSON.stringify(p));q.alias=al;if(r[0])q.foto=r[0];if(r[1])q.disenos.push({img:r[1],nom:nom,cat:$i('pf5').value,disp:true});q.estilo=$i('pf1').value.trim();q.bio=$i('pf2').value.trim();q.tel=$i('pf3').value.trim();q.ig=$i('pf4').value.trim();
+        if(JSON.stringify(q).length>9e5)throw {code:'lleno'};return db().then(function(d){return d.doc('publico/'+slug(al)).set(q)}).then(function(){p=q;$i('pf0').value=$i('pf7').value=$i('pf6').value='';lista();m('✓ Publicado')})}).catch(function(e){m(e&&e.code==='lleno'?'Portafolio lleno: quita algún diseño':e&&e.code==='permission-denied'?'Firebase no permite publicar: falta la regla para “publico”':'No se pudo publicar')})}}
+  var bp=$i('bt-per');if(bp)bp.addEventListener('click',function(){setTimeout(editor,0)});
+  var h=$i('home');if(h){var n=document.createElement('button');n.type='button';n.className='main';n.textContent='Conoce a nuestros artistas';n.style.cssText='display:block;margin:12px auto';n.onclick=abrir;h.appendChild(n)}
+  if(new URLSearchParams(location.search).has('artistas'))setTimeout(abrir,600);
 })();
 </script>
 </body>
