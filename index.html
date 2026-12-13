@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 D</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 G</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -1064,7 +1064,7 @@ function getT(){try{return JSON.parse(localStorage.getItem('tatuadores')||'[]')}
 function setT(l){try{localStorage.setItem('tatuadores',JSON.stringify(l))}catch(e){}}
 function listar(){
   var l=getT();
-  $('tl').innerHTML=l.length?l.map(function(t,i){return '<div class="tat"><h3>'+esc(t.alias)+'<span class="tag">'+esc(t.contrato)+'</span></h3><div style="color:var(--mut);font-size:14px">'+esc(t.nombre)+'</div><dl><dt>RUT</dt><dd>'+esc(t.rut)+'</dd><dt>Instagram</dt><dd>'+esc(t.instagram)+'</dd><dt>Teléfono</dt><dd>'+esc(t.telefono)+'</dd><dt>Correo</dt><dd>'+esc(t.correo)+'</dd><dt>Spot</dt><dd>'+esc(t.spot)+'</dd>'+(t.garantia?'<dt>Garantía</dt><dd>'+clp(t.garantia)+' (pagada al incorporarse)</dd>':'')+'</dl><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button> <button type="button" class="sm" data-del="'+i+'">Eliminar</button><div id="pw'+i+'"></div><div id="ed'+i+'"></div><div id="sp'+i+'"></div></div>'}).join(''):'<div class="hint">Aún no hay tatuadores creados.</div>';
+  $('tl').innerHTML=l.length?l.map(function(t,i){return '<div class="tat"><h3>'+esc(t.alias)+'<span class="tag">'+esc(t.contrato)+'</span></h3><div style="color:var(--mut);font-size:14px">'+esc(t.nombre)+'</div><dl><dt>RUT</dt><dd>'+esc(t.rut)+'</dd><dt>Instagram</dt><dd>'+esc(t.instagram)+'</dd><dt>Teléfono</dt><dd>'+esc(t.telefono)+'</dd><dt>Correo</dt><dd>'+esc(t.correo)+'</dd><dt>Spot</dt><dd>'+esc(t.spot)+'</dd>'+(t.garantia?'<dt>Garantía</dt><dd>'+clp(t.garantia)+' (pagada al incorporarse)</dd>':'')+'</dl><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-wsp="'+i+'">Entregar clave provisoria</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button> <button type="button" class="sm" data-del="'+i+'">Eliminar</button><div id="pw'+i+'"></div><div id="ed'+i+'"></div><div id="sp'+i+'"></div></div>'}).join(''):'<div class="hint">Aún no hay tatuadores creados.</div>';
 }
 $('tl').addEventListener('click',function(e){
   var b=e.target.closest('[data-del]');if(!b)return;
@@ -1123,8 +1123,8 @@ $('alg').addEventListener('submit',function(ev){
   var u=$('ausr').value.trim(),p=$('apwd').value,t=getT().filter(function(x){return norm(x.alias)===norm(u)})[0],m='Usuario o clave incorrectos';
   if(!t||!t.hash||!window.crypto||!crypto.subtle){$('e-alg').textContent=m;return}
   var ent=function(){art=t;$('e-alg').textContent='';$('apwd').value='';vistaArt()};
-  sha(norm(u)+':'+p).then(function(h){if(h===t.hash)return ent();var c=String(t.correo||t.email||'').trim().toLowerCase();if(!c||p.length<6){$('e-alg').textContent=m;return}
-    var au=window.__claveAuth();au.signInWithEmailAndPassword(c,p).then(function(){au.signOut();var T=getT();T.forEach(function(x){if(x.alias===t.alias)x.hash=h});setT(T);t.hash=h;ent()}).catch(function(){$('e-alg').textContent=m})});
+  sha(norm(u)+':'+p).then(function(h){if(t.tmp&&h===t.tmp.h){if(Date.now()>t.tmp.exp){$('e-alg').textContent='La clave provisoria venció: solicita otra';return}$('e-alg').textContent='';$('apwd').value='';return window.__nuevaClave(t.alias,h)}if(h===t.hash&&!(t.tmp&&t.tmp.h===h))return ent();var c=String(t.correo||t.email||'').trim().toLowerCase();if(!c||p.length<6){$('e-alg').textContent=m;return}
+    var au=window.__claveAuth();au.signInWithEmailAndPassword(window.__mailTat(c),p).then(function(r){var okv=r.user.emailVerified;au.signOut();if(!okv){$('e-alg').textContent=m;return}var T=getT();T.forEach(function(x){if(x.alias===t.alias)x.hash=h});setT(T);t.hash=h;ent()}).catch(function(){$('e-alg').textContent=m})});
 });
 $('asalir').addEventListener('click',function(){art=null;asig=null;$('ausr').value='';$('pf').classList.add('hide');$('alist').classList.remove('hide');vistaArt()});
 function listaAsig(){
@@ -3040,7 +3040,7 @@ function tatCard(t,i){
   (t.vac||[]).forEach(function(v){dl+='<dt>Vacaciones</dt><dd>'+fdm(v.desde)+' → '+fdm(v.hasta)+' · rebaja '+clp(100000)+' en '+mesSig(v.hasta)+' · formulario: '+esc(v.form?v.form.nombre:'—')+'</dd>'});
   var vf='';(t.vac||[]).forEach(function(v){if(v.form&&v.form.tipo&&v.form.tipo.indexOf('image')===0)vf+='<img alt="Formulario de vacaciones" src="'+v.form.data+'" style="max-width:120px;border-radius:6px;margin:6px 6px 0 0">'});
   return '<div class="tat"><label class="chk s" style="margin:0 0 6px"><input type="checkbox" class="tsel" data-i="'+i+'"><span>Seleccionar</span></label><h3>'+esc(t.alias)+tags+'</h3><div style="color:var(--mut);font-size:14px">'+esc(t.nombre)+'</div><dl>'+dl+'</dl>'+vf+
-  '<div><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button>'+
+  '<div><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-wsp="'+i+'">Entregar clave provisoria</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button>'+
   (t.contrato==='Guest'?' <button type="button" class="sm" data-gi="'+i+'">Incorporar</button>':'')+(t.contrato==='Full'?' <button type="button" class="sm" data-rs="'+i+'">'+(t.res?'Quitar residente':'Designar residente')+'</button>':'')+
   '</div><div id="pw'+i+'"></div><div id="ed'+i+'"></div><div id="sp'+i+'"></div><div id="gi'+i+'"></div><div id="rs'+i+'"></div></div>';
 }
@@ -3712,10 +3712,11 @@ var _cx9=cfgExtra;cfgExtra=function(){_cx9();var a=$('aper');if(!a||$('ce1')||!a
 [['alg','bioLa','fgA','fgAp'],['lg','bioLg','fgG','fgGp']].forEach(function(r){var f=$(r[0]);if(f)f.insertAdjacentHTML('beforeend','<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button type="button" class="sm" id="'+r[1]+'">👆 Ingresar con huella</button><button type="button" class="sm" id="'+r[2]+'">Olvidé mi clave</button></div><div id="'+r[3]+'"></div>')});
 var FG=null;
 function fgRender(m){var box=$(m==='A'?'fgAp':'fgGp');if(box.innerHTML){box.innerHTML='';return}FG={m:m,box:box};
-  if(m==='A'){box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><label>Usuario (alias)</label><input id="fau" autocomplete="off"><label>Correo registrado</label><input id="fae" type="email" autocomplete="off"><button type="button" class="main" id="fab" style="margin-top:8px">Enviar contraseña al correo</button><div class="err" id="fam"></div></div>';
-    $('fab').addEventListener('click',function(){var al=$('fau').value.trim(),em=$('fae').value.trim().toLowerCase(),er=$('fam'),t=getT().filter(function(x){return norm(x.alias)===norm(al)})[0];
-      if(!t||!em||String(t.correo||t.email||'').trim().toLowerCase()!==em){er.textContent='Los datos no coinciden con los registrados';return}
-      window.__enviaClave(em).then(function(){er.textContent='✓ Te enviamos un enlace para crear tu clave nueva. Revisa también spam.'}).catch(function(){er.textContent='No se pudo enviar: pide a administración que active tu cuenta del personal'})});return}
+  if(m==='A'){box.innerHTML='<div class="tat" style="margin-top:10px"><b>Recuperar clave</b><div class="hint">Administración te entregará una clave provisoria. Ingresa con ella y crea tu clave nueva.</div><label>Usuario (alias)</label><input id="fau" autocomplete="off"><button type="button" class="main" id="fab" style="margin-top:8px">Solicitar clave a administración</button><div class="err" id="fam"></div></div>';
+    $('fab').addEventListener('click',function(){var al=$('fau').value.trim(),er=$('fam'),T=getT(),t=T.filter(function(x){return norm(x.alias)===norm(al)})[0];
+      if(!t){er.textContent='No encontramos ese usuario en este equipo';return}
+      t.pide=Date.now();setT(T);try{noti('ADMIN',t.alias+' solicita una clave provisoria de Tatuador')}catch(e){}
+      this.disabled=true;er.textContent='✓ Solicitud enviada. Administración te entregará la clave.'});return}
   box.innerHTML='<div class="tat" style="margin-top:10px"><b>Restablecer clave</b><div class="hint">Confirma tu identidad con la contraseña de tu cuenta de “Acceso del personal”. Si no la recuerdas, pide el enlace a tu correo.</div><label>'+(m==='A'?'Usuario (alias)':'Usuario administrador')+'</label><input id="fgu" autocomplete="off"><label>Contraseña de tu cuenta</label><input id="fge" type="password" autocomplete="current-password"><label>Nueva clave (mín. 6)</label><input id="fgp1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="fgp2" type="password" autocomplete="new-password"><button type="button" class="main" id="fg1" style="margin-top:8px">Cambiar clave</button> <button type="button" class="sm" id="fg2">Enviarme el enlace al correo</button><div class="err" id="fgm"></div></div>'}
 function fgUser(){try{var u=firebase.auth().currentUser;return u&&!u.isAnonymous&&u.email?u:null}catch(e){return null}}
 var FGNO='Este equipo no tiene tu sesión del personal. Pide a administración que te asigne una clave nueva.';
@@ -5218,6 +5219,11 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 var _mvT=setInterval(function(){var c=document.getElementById('acfg');if(!c)return;var n=0;['cimx','impx'].forEach(function(id){var e=document.getElementById(id);if(!e)return;if(e.parentNode!==c)c.appendChild(e);n++});if(n===2)clearInterval(_mvT)},1000);</script>
 <script>/* Restablecer contraseña por correo */
 window.__claveAuth=function(){var a=firebase.apps.filter(function(x){return x.name==='clave'})[0]||firebase.initializeApp(window.SIGMA_FB,'clave'),au=a.auth();au.setPersistence(firebase.auth.Auth.Persistence.NONE);au.languageCode='es';return au};
+/* La clave del menú Tatuador usa una cuenta aparte (correo+sigmatatuador): no toca la de Personal autorizado */
+window.__mailTat=function(em){var p=String(em).split('@');return p[0].split('+')[0]+'+sigmatatuador@'+p[1]};
+window.__claveTat=function(em){var a=window.__mailTat(em),b=new Uint8Array(24);crypto.getRandomValues(b);
+  var au;try{au=window.__claveAuth()}catch(e){return Promise.reject(e)}
+  return au.createUserWithEmailAndPassword(a,Array.prototype.join.call(b,'-')).then(function(){return au.signOut()}).catch(function(e){if(!e||e.code!=='auth/email-already-in-use')throw e}).then(function(){return window.__enviaClave(a)})};
 window.__enviaClave=function(em){try{var au=window.__claveAuth(),url=location.origin+location.pathname+'?claveok=1';
   return au.sendPasswordResetEmail(em,{url:url}).catch(function(){return au.sendPasswordResetEmail(em)})}catch(e){return Promise.reject(e)}};
 (function(){
@@ -5233,6 +5239,25 @@ window.__enviaClave=function(em){try{var au=window.__claveAuth(),url=location.or
   $c('cnb').addEventListener('click',function(){var a=$c('cn1').value;if(a.length<6||a!==$c('cn2').value){msg('La clave debe tener mínimo 6 caracteres y coincidir');return}
     au.confirmPasswordReset(code,a).then(function(){listo('✓ Cambio de clave exitoso. Volviendo a la app…')}).catch(function(){msg('El enlace venció o ya fue usado: pide uno nuevo')})});
 })();
+</script>
+<script>/* Clave provisoria entregada por Administración */
+document.addEventListener('click',function(ev){var b=ev.target.closest('[data-wsp]');if(!b)return;
+  var T=getT(),t=T[+b.dataset.wsp];if(!t||!confirm('¿Generar una clave provisoria para '+t.alias+'? La clave actual dejará de servir.'))return;
+  var r=new Uint32Array(1);crypto.getRandomValues(r);var co=String(100000+r[0]%900000);
+  sha(norm(t.alias)+':'+co).then(function(h){t.hash=h;t.tmp={h:h,exp:Date.now()+864e5};delete t.pide;delete t.rst;setT(T);
+    var d=String(t.telefono||'').replace(/\D/g,'');if(d.length===8)d='569'+d;else if(d.length===9)d='56'+d;
+    var m='Sigma Tattoo Studio: tu clave provisoria de Tatuador es '+co+'. Vence en 24 horas; al ingresar deberás crear una nueva.';
+    if(d.length<10){alert('Clave provisoria: '+co+' (entrégala en persona; vence en 24 horas)');return}
+    var v=document.createElement('div');v.className='tat';v.innerHTML='<div>Clave provisoria de <b></b>: <b>'+co+'</b></div><a class="main" style="display:block;text-align:center;margin-top:8px" target="_blank" rel="noopener" href="https://wa.me/'+d+'?text='+encodeURIComponent(m)+'">Enviar por WhatsApp</a>';
+    v.querySelector('b').textContent=t.alias;b.parentNode.appendChild(v)})});
+window.__nuevaClave=function(alias,prov){var box=$('fgAp');
+  box.innerHTML='<div class="tat" style="margin-top:10px"><b>Crea tu clave nueva</b><label>Nueva clave (mín. 6)</label><input id="nv1" type="password" autocomplete="new-password"><label>Repetir clave</label><input id="nv2" type="password" autocomplete="new-password"><button type="button" class="main" id="nvb" style="margin-top:8px">Guardar clave</button><div class="err" id="nvm"></div></div>';
+  box.scrollIntoView({behavior:'smooth'});
+  $('nvb').addEventListener('click',function(){var a=$('nv1').value;if(a.length<6||a!==$('nv2').value){$('nvm').textContent='La clave debe tener mínimo 6 caracteres y coincidir';return}
+    sha(norm(alias)+':'+a).then(function(h){if(h===prov){$('nvm').textContent='Usa una clave distinta de la provisoria';return}
+      var T=getT();T.forEach(function(x){if(x.alias===alias){x.hash=h;delete x.tmp}});setT(T);box.innerHTML='';
+      var e=$('e-alg');e.style.color='var(--ok)';e.textContent='✓ Cambio de clave exitoso. Espera un momento…';
+      setTimeout(function(){$('ausr').value=alias;e.textContent='✓ Ya puedes ingresar con tu clave nueva.';$('apwd').focus()},3000)})})};
 </script>
 </body>
 </html>
