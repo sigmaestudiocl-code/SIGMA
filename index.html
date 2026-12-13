@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 M</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 N</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -5309,7 +5309,7 @@ window.__nuevaClave=function(alias,prov){var box=$('fgAp');
       Promise.all([f0?shrink(f0,400):null,f7?shrink(f7,700):null]).then(function(r){var q=JSON.parse(JSON.stringify(p));q.alias=al;if(r[0])q.foto=r[0];if(r[1])q.disenos.push({img:r[1],nom:nom,cat:$i('pf5').value,disp:true});q.estilo=$i('pf1').value.trim();q.bio=$i('pf2').value.trim();q.tel=$i('pf3').value.trim();q.ig=$i('pf4').value.trim();
         if(JSON.stringify(q).length>9e5)throw {code:'lleno'};return db().then(function(d){return d.doc('publico/'+slug(al)).set(q)}).then(function(){p=q;$i('pf0').value=$i('pf7').value=$i('pf6').value='';lista();m('✓ Publicado')})}).catch(function(e){m(e&&e.code==='lleno'?'Portafolio lleno: quita algún diseño':e&&e.code==='permission-denied'?'Firebase no permite publicar: falta la regla para “publico”':'No se pudo publicar')})}}
   var bp=$i('bt-per');if(bp)bp.textContent='Mi página pública';if(bp)bp.addEventListener('click',function(){setTimeout(editor,0)});
-  var h=$i('home');if(h&&window.__KIOSK){var n=document.createElement('button');n.type='button';n.className='main';n.textContent='Conoce a nuestros artistas';n.id='bart';n.style.cssText='display:block;box-sizing:border-box;width:100%;max-width:560px;margin:14px auto;padding:20px 16px;border:2px solid #f2efe9;border-radius:16px;background:#7b2ff7;color:#fff;font-size:19px;font-weight:700';n.onclick=abrir;
+  var h=$i('home');if(h&&(window.__KIOSK||Math.min(screen.width,screen.height)>=600)){var n=document.createElement('button');n.type='button';n.className='main';n.textContent='Conoce a nuestros artistas';n.id='bart';n.style.cssText='display:block;box-sizing:border-box;width:100%;max-width:560px;margin:14px auto;padding:20px 16px;border:2px solid #f2efe9;border-radius:16px;background:#7b2ff7;color:#fff;font-size:19px;font-weight:700';n.onclick=abrir;
     var poner=function(){var hb=h.querySelector('.hbody'),c=hb&&[].filter.call(hb.querySelectorAll('button'),function(x){return x!==n&&/^\s*Cliente/.test(x.textContent)})[0];if(c){if(c.nextElementSibling!==n)c.insertAdjacentElement('afterend',n)}else if(!n.parentNode)(hb||h).appendChild(n)};poner();setTimeout(poner,1500)}
   if(new URLSearchParams(location.search).has('artistas'))setTimeout(abrir,600);
 })();
