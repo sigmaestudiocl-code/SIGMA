@@ -757,7 +757,7 @@ details>summary{transition:color .25s var(--e2)}details[open]>*:not(summary){ani
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 G</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-12 H</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -5258,6 +5258,19 @@ window.__nuevaClave=function(alias,prov){var box=$('fgAp');
       var T=getT();T.forEach(function(x){if(x.alias===alias){x.hash=h;delete x.tmp}});setT(T);box.innerHTML='';
       var e=$('e-alg');e.style.color='var(--ok)';e.textContent='✓ Cambio de clave exitoso. Espera un momento…';
       setTimeout(function(){$('ausr').value=alias;e.textContent='✓ Ya puedes ingresar con tu clave nueva.';$('apwd').focus()},3000)})})};
+</script>
+<script>/* Notificaciones con acceso directo a la sección que requiere acción */
+(function(){
+  var ADM=[[/felic|cumple/i,''],[/clave provisoria|incorpor/i,'at-tat'],[/spot|garant/i,'at-spt'],[/kit/i,'at-kit'],[/ficha|recepci/i,'at-rec'],[/consentimiento/i,'at-cli'],[/no show|abono|cobro|pago|honorario|reten/i,'at-con'],[/cita|agenda|sesi|cotiz|reagend/i,'at-ag']];
+  var ART=[[/felic|cumple/i,''],[/ficha/i,'bt-cli'],[/consentimiento/i,'bt-cli'],[/spot/i,'bt-spot'],[/honorario/i,'bt-hon'],[/cobro|saldo|pago/i,'bt-cta'],[/cotiz/i,'bt-cot'],[/cita|agend|sesi|recordatorio/i,'bt-cit']];
+  var bell=document.getElementById('bell'),pan=document.getElementById('npanel');if(!bell||!pan)return;
+  bell.addEventListener('click',function(){setTimeout(function(){
+    var R=who()==='ADMIN'?ADM:ART;
+    [].forEach.call(pan.querySelectorAll('.it'),function(it){if(it.querySelector('[data-go]'))return;
+      var txt=it.firstChild?it.textContent:'',r=R.filter(function(x){return x[0].test(txt)})[0];if(!r||!r[1])return;
+      var b=document.createElement('button');b.type='button';b.className='sm';b.dataset.go=r[1];b.textContent='Ir a la acción →';it.appendChild(b)})},0)});
+  pan.addEventListener('click',function(e){var b=e.target.closest('[data-go]');if(!b)return;var t=document.getElementById(b.dataset.go);pan.classList.add('hide');if(t)t.click()});
+})();
 </script>
 </body>
 </html>
