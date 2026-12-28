@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-28.7">
+<meta name="app-build" content="2026-12-28.8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -5567,6 +5567,33 @@ document.addEventListener('click',function(e){
 </style>
 <script id="v7js">
 (function(){var b=document.getElementById('bart');if(b&&!b.querySelector('small'))b.insertAdjacentHTML('beforeend','<small>Perfiles, estilos y trabajos</small>')})();
+</script>
+<style id="v8">
+#vit #vx{z-index:10;padding:10px 18px;border-radius:999px;border:1px solid rgba(255,255,255,.22);background:rgba(9,9,11,.6);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);color:#fff}
+#vit .pf:has(.bio){max-width:640px;margin:0 auto;padding-bottom:calc(env(safe-area-inset-bottom,0px) + 30px)}
+#vit .pf:has(.bio)>.mk.cov{position:relative;width:100%;height:58vh;min-height:340px;aspect-ratio:auto;margin:58px 0 0;border:1px solid rgba(0,212,255,.45);border-radius:28px;overflow:hidden;box-shadow:0 0 0 6px rgba(0,212,255,.08),0 24px 60px -18px rgba(230,0,126,.7)}
+#vit .pf>.mk.cov img{width:100%;height:100%}
+#vit .pf>.mk.cov::after{content:"";position:absolute;inset:45% 0 0;background:linear-gradient(transparent,rgba(9,9,11,.92))}
+#vit .pf:has(.bio)>h2{position:relative;z-index:2;margin:-58px 0 14px;text-align:center;font-size:clamp(46px,15vw,76px);line-height:1;text-transform:uppercase;letter-spacing:-.02em;color:#fff;text-shadow:3px 0 #e6007e,-3px 0 #00d4ff,0 6px 24px #000}
+#vit .pf:not(:has(.mk.cov)):has(.bio)>h2{margin-top:80px}
+#vit .pf>.es{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;letter-spacing:.06em}
+#vit .pf>.es span{padding:8px 15px;border-radius:999px;border:1px solid rgba(0,212,255,.5);background:rgba(0,212,255,.1);color:#dff8ff;font-size:12px;font-weight:700;text-transform:uppercase}
+#vit .pf>.es span:nth-child(even){border-color:rgba(230,0,126,.6);background:rgba(230,0,126,.14);color:#ffe3f2}
+#vit .pf>.fr{margin-top:16px;text-align:center}
+#vit .pf>.bio{margin:20px 0;padding:22px 20px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:rgba(17,17,20,.66);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);font:400 17px/1.7 Inter,system-ui,sans-serif;color:#f2f2f5}
+#vit .pf>.bio::first-letter{float:none;font:inherit;padding:0;color:inherit}
+#vit .pf>.bio::before{content:"MI HISTORIA";display:block;margin-bottom:8px;font:800 11px/1 ui-monospace,monospace;letter-spacing:.22em;color:#00d4ff}
+#vit .pf:has(.bio)>button{position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);z-index:5;min-height:60px;margin:0;border:0;border-radius:999px;background:linear-gradient(100deg,#00d4ff,#e6007e);color:#fff;font-size:17px;font-weight:800;text-transform:uppercase;letter-spacing:.08em;box-shadow:0 14px 36px -10px #e6007e}
+#vit .pf:has(.bio)>button::after{content:" →"}
+#vit .pf:has(.bio)>*{animation:v5in .55s cubic-bezier(.2,.9,.25,1.2) backwards}
+#vit .pf:has(.bio)>:nth-child(2){animation-delay:.08s}#vit .pf:has(.bio)>:nth-child(3){animation-delay:.14s}#vit .pf:has(.bio)>:nth-child(n+4){animation-delay:.2s}
+</style>
+<script id="v8js">
+new MutationObserver(function(){
+  var e=document.querySelector('#vit .pf>.es');if(!e||e.firstElementChild||!e.parentNode.querySelector('.bio'))return;
+  var L=e.textContent.split(/\s+[-–]\s+|\s*[·,\/|]\s*/).filter(Boolean);if(!L.length)return;
+  e.textContent='';L.forEach(function(t){var c=document.createElement('span');c.textContent=t;e.appendChild(c)});
+}).observe(document.body,{childList:true,subtree:true});
 </script>
 </body>
 </html>
