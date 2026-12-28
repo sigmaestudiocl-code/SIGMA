@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-28.1">
+<meta name="app-build" content="2026-12-28.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -521,6 +521,31 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--pr,#fff);outl
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}}
 #home .hb{--chev:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27m9%205%207%207-7%207%27/%3E%3C/svg%3E")}
 .hb.cli{--i1:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Ccircle%20cx%3D%2712%27%20cy%3D%278%27%20r%3D%274%27/%3E%3Cpath%20d%3D%27M4%2021c0-4%204-6%208-6s8%202%208%206%27/%3E%3C/svg%3E")}.hb.art{--i1:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020l4-1L20%207l-3-3L5%2016z%20M14%207l3%203%27/%3E%3C/svg%3E")}.hb.adm{--i1:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27black%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M4%2020V10m6%2010V4m6%2016v-7m4%207H3%27/%3E%3C/svg%3E")}
+</style>
+<style id="v3">
+/* Inicio: texto e ícono sin encimarse */
+#home .hb{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;position:relative;padding:16px 46px 16px 78px}
+#home .hb::before{position:absolute!important;inset:0 auto 0 16px!important;margin:auto 0!important}
+#home .hb::after{position:absolute!important;inset:0 18px 0 auto!important;margin:auto 0!important}
+#home .hb small{text-align:left}
+/* Inicio: CTA con brillo (Cliente) y vidrio (resto) */
+#home .hb.cli{background:linear-gradient(115deg,#0f7a44,#17a05a 55%,#35d98a);border-color:rgba(255,255,255,.35);box-shadow:0 14px 38px -10px rgba(23,200,110,.75)}
+#home .hb.cli::before{background-color:#fff}#home .hb.cli::after{background:#fff}
+#home .hb.art,#home .hb.adm{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));-webkit-backdrop-filter:blur(16px) saturate(1.7);backdrop-filter:blur(16px) saturate(1.7);border-color:color-mix(in srgb,var(--c) 55%,transparent)}
+/* 1. Outlined pill: botones secundarios */
+#app button:not(:where(.main,.eye,.ib,.cnav,.hb,#goHome,.tabs button,.sw2 button,.sgb button,.tat button,.sm)){min-height:44px;padding:10px 18px;border-radius:999px;border:1.5px solid color-mix(in srgb,var(--pr) 70%,transparent);background:transparent;color:var(--tx)}
+#app .sm:not(#goHome){min-height:38px;padding:6px 16px;border-radius:999px;border:1.5px solid var(--pr)}
+/* 2. CTA gradiente con brillo: acción principal */
+#app button.main:not(#_),#app .lnk:not(#_){min-height:54px;border:1px solid rgba(255,255,255,.28);border-radius:999px;background:linear-gradient(115deg,color-mix(in srgb,var(--pr) 75%,#000),var(--pr) 55%,color-mix(in srgb,var(--pr) 70%,#fff));color:var(--on);font-weight:700;box-shadow:0 12px 30px -10px var(--pr),inset 0 1px rgba(255,255,255,.35)}
+/* 3. Neumorfismo: pestañas */
+#app .tabs button:not(#_){border:0;border-radius:18px;background-color:#1c1c20;box-shadow:5px 5px 12px rgba(0,0,0,.6),-3px -3px 9px rgba(255,255,255,.07)}
+#app .tabs button.on:not(#_){color:var(--tc,var(--pr));box-shadow:inset 4px 4px 9px rgba(0,0,0,.7),inset -3px -3px 7px rgba(255,255,255,.08)}
+/* 4. Neubrutalismo: acciones dentro de fichas */
+#app .tat button:not(.main,.sm){min-height:42px;padding:8px 14px;border:2.5px solid #000;border-radius:8px;background:#f4f1ea;color:#111;font-weight:800;box-shadow:4px 4px 0 var(--pr)}
+#app .tat button:not(.main,.sm):active{transform:translate(4px,4px);box-shadow:0 0 0 var(--pr)}
+/* 5. Vidrio: barra, paneles y ventanas */
+.np,.tat,.awbox{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
+#app button:disabled:not(#_){opacity:.45;box-shadow:none}
 </style>
 </head>
 <body>
