@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-28.9">
+<meta name="app-build" content="2026-12-28.10">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -580,7 +580,12 @@ button:not(:disabled):active{transform:scale(.98)}
 <div id="home">
 <div class="hshade"></div>
 <div class="hbody">
-<div class="logo" role="img" aria-label="Sigma Tattoo Studio"></div>
+<div class="logo" role="img" aria-label="Sigma Tattoo Studio"></div><style id="v10">
+#v10{position:fixed;inset:0;z-index:2147483000;display:flex;align-items:center;justify-content:center;background:#09090b;animation:v10out .4s ease 3s forwards}
+#v10 div{width:min(66vw,360px);height:min(66vw,360px);background:center/contain no-repeat;animation:v10beat 1s ease-in-out 3}
+@keyframes v10beat{0%,45%,100%{transform:scale(1);filter:drop-shadow(0 0 0 transparent)}12%{transform:scale(1.14);filter:drop-shadow(0 0 26px #e6007e)}22%{transform:scale(1.02)}32%{transform:scale(1.1);filter:drop-shadow(0 0 22px #00d4ff)}}
+@keyframes v10out{to{opacity:0;visibility:hidden}}
+</style><script>(function(){var l=document.querySelector('#home .logo');if(!l)return;var d=document.createElement('div');d.id='v10';d.setAttribute('aria-hidden','true');var i=document.createElement('div');i.style.backgroundImage=getComputedStyle(l).backgroundImage;d.appendChild(i);document.body.appendChild(d);setTimeout(function(){d.remove()},3450)})()</script>
 <div id="hmsg" class="hmsg hide"></div>
 <div class="hbtns">
 <button type="button" class="hb cli" data-go="cli">Cliente<small>Ingreso y consentimiento informado</small></button>
