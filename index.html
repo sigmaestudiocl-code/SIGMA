@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-28.2">
+<meta name="app-build" content="2026-12-28.3">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -546,6 +546,33 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--pr,#fff);outl
 /* 5. Vidrio: barra, paneles y ventanas */
 .np,.tat,.awbox{-webkit-backdrop-filter:blur(16px) saturate(1.5);backdrop-filter:blur(16px) saturate(1.5)}
 #app button:disabled:not(#_){opacity:.45;box-shadow:none}
+</style>
+<style id="v4">
+body,body[data-role]:not(#_){--pr:#00d4ff;--on:#04222b;--mag:#e6007e;--cal:#00d4ff}
+body[data-role=adm]:not(#_){--pr:#e6007e;--on:#fff}
+body[data-role]:not(.atheme):not(#_){--card:rgba(17,17,20,.72);--bd:rgba(255,255,255,.08);background-color:#09090b}
+body[data-role=adm]:not(#_){background-image:linear-gradient(rgba(9,9,11,.84),rgba(9,9,11,.95)),var(--olimpo)}
+body[data-role=cli]:not(#_){background-image:linear-gradient(rgba(9,9,11,.8),rgba(9,9,11,.94)),var(--david)}
+h1,h2,h3{letter-spacing:-.02em}
+input,#adash,.ok dd,.tat dd{font-variant-numeric:tabular-nums}
+form,.tat,.np{border:1px solid rgba(255,255,255,.08);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);padding:18px}
+button:not(:disabled):active{transform:scale(.98)}
+#home .hb.cli{background:linear-gradient(115deg,#007f9e,#00b4db 55%,#00d4ff);box-shadow:0 14px 38px -12px #00d4ff}
+#home .hb.art,.hb.art{--c:#00d4ff;--t:#04222b}#home .hb.adm{--c:#e6007e;--t:#fff}
+/* Firmas: fondo claro (van al PDF), puntos y línea guía solo en pantalla */
+#firma,#afirma{border:1px solid rgba(0,212,255,.45);border-radius:18px;background:linear-gradient(#9aa0aa,#9aa0aa) center 76%/82% 1px no-repeat,radial-gradient(#d4d6dc 1px,transparent 1.4px) 0 0/16px 16px,#fff}
+/* Panel */
+#adash [data-d].dk{border-radius:18px;transition:transform .25s var(--e),border-color .25s}
+#adash [data-d=ing],#adash [data-d=egr],#adash [data-d=res],#adash [data-d=spots]{background:linear-gradient(145deg,color-mix(in srgb,var(--g,#00d4ff) 20%,transparent),rgba(17,17,20,.8) 65%)!important;border:1px solid color-mix(in srgb,var(--g,#00d4ff) 30%,transparent)!important;box-shadow:0 14px 34px -22px var(--g,#00d4ff)}
+#adash [data-d=egr],#adash [data-d=spots]{--g:#e6007e}
+#adash [data-d=ing]{grid-column:1/-1;min-height:112px;font-size:22px}
+#adash [data-d^="dia:"]>*{background:linear-gradient(#00d4ff,#e6007e)!important;border-radius:6px}
+.v4c{margin-top:10px}.v4b{display:grid;grid-template-columns:repeat(6,1fr);gap:8px;height:130px;margin-top:14px}
+.v4b div{display:grid;grid-template-rows:1fr auto;text-align:center;font-size:11px;color:var(--mut)}
+.v4b span{display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.v4b i{width:9px;border-radius:9px;min-height:3px;background:#00d4ff;box-shadow:0 0 12px -2px #00d4ff}
+.v4b i+i{background:#e6007e;box-shadow:0 0 12px -2px #e6007e}
+.v4r{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--bd);font-size:14px}.v4r b{color:#00d4ff}
 </style>
 </head>
 <body>
@@ -5430,5 +5457,26 @@ window.__nuevaClave=function(alias,prov){var box=$('fgAp');
 <style>#vit h2,#vit .pn .nm,#vit .pf h2{font-family:Syne,Jost,system-ui,sans-serif;font-weight:700;letter-spacing:.02em}
 #vit .bio{font-family:Manrope,Jost,system-ui,sans-serif;font-style:normal;font-weight:300;font-size:17px;line-height:1.8}
 #vit .bio::first-letter{float:none;font:inherit;color:inherit;padding:0}</style>
+<script id="v4js">
+(function(){
+var old=window.dashR;if(typeof old!=='function')return;
+function h(v){return String(v||'').replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+window.dashR=function(){
+  old.apply(this,arguments);
+  var el=document.getElementById('adash'),mi=document.getElementById('dmes');if(!el||!mi||!mi.value)return;
+  try{
+    var p=mi.value.split('-'),M=[],i;
+    for(i=5;i>=0;i--){var d=new Date(+p[0],p[1]-1-i,1),o={l:d.toLocaleString('es-CL',{month:'short'}),ing:0,egr:0};
+      movs(ym(d)).forEach(function(x){o[x.tipo==='egr'?'egr':'ing']+=+x.monto||0});M.push(o)}
+    var mx=Math.max.apply(null,M.map(function(o){return Math.max(o.ing,o.egr)}).concat(1));
+    var hoy=window.__dayOf(new Date().toISOString());
+    var A=AGL().filter(function(e){return e.fecha===hoy}).sort(function(a,b){return String(a.ini)<String(b.ini)?-1:1});
+    var G=el.querySelector('[data-d=ing]');if(!G)return;G.parentNode.insertAdjacentHTML('afterend','<div class="tat v4c"><b>Ingresos y egresos, 6 meses</b><div class="st">Calipso: ingresos. Magenta: egresos.</div><div class="v4b">'+
+      M.map(function(o){return'<div title="'+clp(o.ing)+' / '+clp(o.egr)+'"><span><i style="height:'+o.ing/mx*100+'%"></i><i style="height:'+o.egr/mx*100+'%"></i></span>'+o.l+'</div>'}).join('')+
+      '</div></div><div class="tat v4c"><b>Agenda de hoy</b>'+(A.map(function(e){return'<div class="v4r"><b>'+h(e.ini)+'</b><span>'+h(e.titulo||'Cita')+' · '+h(e.owner)+'</span></div>'}).join('')||'<div class="st">Sin citas para hoy.</div>')+'</div>');
+  }catch(e){}
+};
+})();
+</script>
 </body>
 </html>
