@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.3">
+<meta name="app-build" content="2026-12-29.4">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -5754,7 +5754,7 @@ document.addEventListener('click',function(e){
   var t=e.target.closest&&e.target.closest('#goHome,#salir,#asalir,#ocan,[data-go]');if(!t||window.__KIOSK)return;
   if(t.id==='goHome'){
     var now=Date.now();
-    try{if(art)S.art={v:art,exp:now+MS};if(admin===true)S.adm={ctl:window.CTL?Object.assign({},window.CTL):null,exp:now+MS}}catch(x){}
+    try{if(art)S.art={v:art,exp:now+MS}}catch(x){}
     return}
   var go=t.getAttribute('data-go');
   if(!go){clear();return}
