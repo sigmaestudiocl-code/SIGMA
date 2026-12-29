@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-28.13">
+<meta name="app-build" content="2026-12-29.1">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -5719,6 +5719,30 @@ function watch(){
 document.addEventListener('click',watch,true);
 document.addEventListener('submit',watch,true);
 document.addEventListener('keydown',function(e){if(e.key==='Enter')watch()},true);
+})();
+</script>
+<script id="v14js">
+(function(){
+/* Sesión retomable 3 minutos al salir con «Inicio». Solo en memoria. */
+var MS=180000,S={};
+function clear(){S={}}
+document.addEventListener('click',function(e){
+  var t=e.target.closest&&e.target.closest('#goHome,#salir,#asalir,#ocan,[data-go]');if(!t||window.__KIOSK)return;
+  if(t.id==='goHome'){
+    var now=Date.now();
+    try{if(art)S.art={v:art,exp:now+MS};if(admin===true)S.adm={ctl:window.CTL?Object.assign({},window.CTL):null,exp:now+MS}}catch(x){}
+    return}
+  var go=t.getAttribute('data-go');
+  if(!go){clear();return}
+  if(go==='cli'){clear();return}
+  var k=S[go];if(!k)return;delete S[go];
+  if(Date.now()>k.exp)return;
+  setTimeout(function(){try{
+    if(go==='art'){art=k.v;vistaArt()}
+    else if(k.ctl&&window.__ctlEnter){window.__ctlEnter(k.ctl,k.ctl.fromArt)}
+    else{admin=true;vista(true)}
+  }catch(x){console.error(x)}},0);
+},true);
 })();
 </script>
 </body>
