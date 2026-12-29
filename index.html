@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.6">
+<meta name="app-build" content="2026-12-29.7">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -592,6 +592,39 @@ button:not(:disabled):active{transform:scale(.98)}
 #app .tabs button.on::after,#app .tabs button.on::before{display:none!important}
 #app .tat button:not(#_),#app div:has(>button[data-clv])>button,#app button.main,#app button[data-av],#app button.sm:not(#goHome){margin-top:6px}
 #app div>button.main,#app div>button.sm:not(#goHome){margin-right:6px}
+</style>
+<script id="v19cfg">
+window.salaCfg=function(){var c;try{c=JSON.parse(localStorage.getItem('salaCfg'))}catch(e){}
+  if(!c||!c.spots){var m={};try{m=JSON.parse(localStorage.getItem('salaMap')||'{}')||{}}catch(e){}c={salas:[1,2,3],spots:{}};Object.keys(m).forEach(function(k){if(m[k])c.spots[k]=+m[k]})}
+  return c};
+window.spotNums=function(){var x=8;Object.keys(window.salaCfg().spots).forEach(function(k){x=Math.max(x,+k)});var a=[],i;for(i=1;i<=x;i++)a.push(i);return a};
+</script>
+<style id="v19">
+/* Menús de administración: negro, blanco y magenta */
+#app #panel .tabs button:not(#_):not(#__):not(#___),#app #at-dash:not(#_):not(#__):not(#___){--tc:#e6007e;--dc:#e6007e;position:relative;min-height:58px!important;padding:10px 12px!important;border-radius:6px!important;border:1px solid #26262b!important;background:#111114!important;color:#d9d9de!important;box-shadow:none!important;outline:0!important;font-size:12px!important;font-weight:700!important;letter-spacing:.09em;text-transform:uppercase}
+#app #panel .tabs button.on:not(#_):not(#__):not(#___){background:#17171b!important;border-color:#3a3a41!important;color:#fff!important;box-shadow:inset 3px 0 0 #e6007e!important}
+#app #panel .tabs button svg{color:inherit;fill:currentColor}
+#app #panel .tabs button.on svg{color:#e6007e}
+#app #adept:not(#_){--dc:#e6007e;background:#0e0e11!important;border:1px solid #26262b!important;border-left:3px solid #e6007e!important;border-radius:6px!important}
+#app #adept .dt{color:#fff!important;text-transform:uppercase;letter-spacing:.12em;font-size:15px}
+#app #adept .dk span{border-color:#2c2c32!important;border-radius:4px}
+header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-width:30vw}
+@media(max-width:480px){header.hd{font-size:12px}header.hd #goHome{padding:0 10px!important}}
+/* Salas */
+#sgrid{display:none!important}
+#salares{margin:12px 0}
+.sl-box{border:1px solid #26262b;border-radius:8px;background:#0e0e11;margin-bottom:12px;overflow:hidden}
+.sl-h{display:flex;justify-content:space-between;padding:12px 14px;border-bottom:1px solid #26262b;font-weight:800;letter-spacing:.14em;text-transform:uppercase;font-size:13px;color:#fff;box-shadow:inset 3px 0 0 #e6007e}
+.sl-r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid #1b1b1f;font-size:14px}
+.sl-r small{display:block;color:var(--mut);font-size:12px}.sl-r em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;white-space:nowrap;color:#8a8a92}
+.sl-r em.lib{color:#e6007e}
+.sl-add{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#app .sl-add button:not(#_):not(#__):not(#___){min-height:50px;border:1px dashed #e6007e;border-radius:6px;background:transparent;color:#fff;letter-spacing:.08em;text-transform:uppercase;font-size:12px}
+.sl-r{flex-wrap:wrap}.sl-r>div{flex:1;min-width:130px}.sl-r>select{width:100%}
+#libres{margin:12px 0;border:1px solid #26262b;border-left:3px solid #e6007e;border-radius:8px;background:#0e0e11;padding:16px}
+#libres h4{margin:0 0 10px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+#libres .n{display:flex;gap:28px;margin-bottom:8px}#libres .n b{display:block;font-size:34px;line-height:1.1;color:#e6007e}#libres .n span{font-size:12px;color:var(--mut)}
+#libres p{margin:4px 0 0;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -2059,7 +2092,7 @@ $('bt-per').addEventListener('click',function(){setTab('per')});
 // Mover artista de spot (Administración)
 function mvForm(){
   var T=getT();
-  $('smv').innerHTML='<div class="tat"><b>Mover artista de spot</b><div class="row"><div><label>Alias</label><select id="mva"><option value="">Seleccionar…</option>'+T.map(function(t,i){return '<option value="'+i+'">'+esc(t.alias)+' ('+esc(t.contrato)+(t.spot?' · '+esc(t.spot):'')+')</option>'}).join('')+'</select></div><div><label>Nuevo spot</label><select id="mvs"><option value="">Seleccionar…</option>'+[1,2,3,4,5,6,7,8].map(function(n){return '<option>Spot '+n+'</option>'}).join('')+'</select></div></div><div class="err" id="mve"></div><button type="button" class="main" id="mvb" style="padding:10px">Mover</button></div>';
+  $('smv').innerHTML='<div class="tat"><b>Mover artista de spot</b><div class="row"><div><label>Alias</label><select id="mva"><option value="">Seleccionar…</option>'+T.map(function(t,i){return '<option value="'+i+'">'+esc(t.alias)+' ('+esc(t.contrato)+(t.spot?' · '+esc(t.spot):'')+')</option>'}).join('')+'</select></div><div><label>Nuevo spot</label><select id="mvs"><option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option>Spot '+n+'</option>'}).join('')+'</select></div></div><div class="err" id="mve"></div><button type="button" class="main" id="mvb" style="padding:10px">Mover</button></div>';
 }
 $('smv').addEventListener('click',function(e){
   if(!e.target.closest('#mvb'))return;
@@ -2532,7 +2565,7 @@ function acumGuest(id){var T=TCN(),s=0;Object.keys(T).forEach(function(k){if(k.i
 function spotOcc(n){var sp='Spot '+n,a=getT().filter(function(t){return t.spot===sp&&t.contrato!=='Guest'}).map(function(t){return t.contrato}).concat(rsvL().filter(function(r){return r.estado==='activa'&&r.spot===sp&&r.contrato!=='Guest'}).map(function(r){return r.contrato})),f=a.filter(function(x){return x==='Full'}).length,c=a.length-f;return{full:f,comp:c,lleno:f>=1||c>=2}}
 function spotsX(){
   var m=$('smes').value||ym(Date.now()),T=TCN(),G=[],h='',SG=[];
-  for(var n=1;n<=8;n++){
+  for(var n=1;n<=window.spotNums().length;n++){
     var sp='Spot '+n,R=spotReg(n),comp=spotCompleto(n),ga=guestAt(sp),tm=0,ta=0,rows='';
     R.forEach(function(t){
       var k=t.alias+'|'+m,au=autoCnt(t.alias,m),ef=au,ac=acumArt(t.alias);tm+=ef;ta+=ac;
@@ -2629,7 +2662,7 @@ $('tl').addEventListener('click',function(e){
   if(b){
     var i=+b.dataset.sp,bx=document.getElementById('sp'+i),T=getT(),t=T[i];
     if(bx.innerHTML){bx.innerHTML='';return}
-    var spo='<option value="">Seleccionar…</option>'+[1,2,3,4,5,6,7,8].map(function(n){return '<option'+(t.spot==='Spot '+n?' selected':'')+'>Spot '+n+'</option>'}).join(''),par='';
+    var spo='<option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option'+(t.spot==='Spot '+n?' selected':'')+'>Spot '+n+'</option>'}).join(''),par='';
     if(t.contrato==='Compartido'){
       var cand=T.filter(function(x,j){return j!==i&&x.contrato==='Compartido'}),cu=t.spot?cand.filter(function(x){return x.spot===t.spot})[0]:null;
       par='<label>Compartir con (2.º artista)</label><select class="spp"><option value="">— Ninguno —</option>'+cand.map(function(x){return '<option value="'+T.indexOf(x)+'"'+(cu===x?' selected':'')+'>'+esc(x.alias)+(x.spot?' ('+esc(x.spot)+')':' (sin spot)')+'</option>'}).join('')+'</select>';
@@ -2678,7 +2711,7 @@ function cobroHTML(c){
 function spots(){
   if(!$('smes').value)$('smes').value=ym(Date.now());
   var m=$('smes').value,T=getT(),CB=ld('cobros','[]'),dirty=false,g='';
-  for(var i=1;i<=8;i++){var o=T.filter(function(t){return t.spot==='Spot '+i});g+=`<div class="tat" style="margin:0"><b>Spot ${i}</b><div class="hint">${o.map(function(t){return esc(t.alias)+' · '+t.contrato}).concat(rsvArr(i)).join('<br>')||'Libre'}</div></div>`}
+  for(var i=1;i<=window.spotNums().length;i++){var o=T.filter(function(t){return t.spot==='Spot '+i});g+=`<div class="tat" style="margin:0"><b>Spot ${i}</b><div class="hint">${o.map(function(t){return esc(t.alias)+' · '+t.contrato}).concat(rsvArr(i)).join('<br>')||'Libre'}</div></div>`}
   $('sgrid').innerHTML=g;mvForm();spotsX();
   var L=T.filter(function(t){return t.spot&&TAR[t.contrato]&&(t.contrato!=='Guest'||(t.guest&&ym(new Date(t.guest.desde+'T12:00:00').getTime())===m))}).map(function(t){var c=CB.filter(function(x){return x.id===t.alias+'|'+m})[0];if(!c){c=nuevoCobro(t,m,CB);CB.push(c);dirty=true}return c});
   if(dirty)sd('cobros',CB);
@@ -2745,7 +2778,7 @@ function rsvRender(){
   if(!el.dataset.f){el.dataset.f='1';
     el.innerHTML='<button type="button" class="main" id="rvnew" style="padding:10px">+ Reservar spot</button><div id="rvf" class="tat hide"><b>Reserva de spot · artista nuevo</b><div class="hint">Garantía única por su incorporación: $30.000. Cuando se le asigne usuario deberá pagar el spot completo (la garantía no se descuenta).</div>'+
     '<label for="rv-rut">RUT del artista</label><input id="rv-rut" placeholder="12.345.678-5" maxlength="12" autocomplete="off"><label for="rv-nom">Nombre completo</label><input id="rv-nom" autocomplete="off">'+
-    '<div class="row"><div><label for="rv-spot">Spot</label><select id="rv-spot"><option value="">Seleccionar…</option>'+[1,2,3,4,5,6,7,8].map(function(n){return '<option>Spot '+n+'</option>'}).join('')+'</select></div><div><label for="rv-con">Contrato</label><select id="rv-con"><option value="">Seleccionar…</option><option>Full</option><option>Compartido</option><option>Guest</option></select></div></div>'+
+    '<div class="row"><div><label for="rv-spot">Spot</label><select id="rv-spot"><option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option>Spot '+n+'</option>'}).join('')+'</select></div><div><label for="rv-con">Contrato</label><select id="rv-con"><option value="">Seleccionar…</option><option>Full</option><option>Compartido</option><option>Guest</option></select></div></div>'+
     '<div id="rv-gbox" class="tat hide"><b>Guest · pago único</b><div class="hint">El guest paga una sola vez su estadía (sin garantía) y reserva un cupo: las vacaciones de un artista Full o un lugar libre en un spot compartido.</div><label for="rv-gc">Cupo disponible</label><select id="rv-gc"></select><label for="rv-gp">Plan</label><select id="rv-gp"><option value="dia">Por día ($25.000 c/u)</option><option value="5">5 días · $100.000</option><option value="10">10 días · $180.000</option><option value="15">15 días · $250.000</option></select><div id="rv-gnw"><label for="rv-gn">Cantidad de días</label><input id="rv-gn" type="number" min="1" max="30" value="1" inputmode="numeric"></div><label for="rv-gd">Fecha de inicio</label><input type="date" id="rv-gd"></div>'+
     '<div class="row"><div><label for="rv-fec">Fecha de pago</label><input type="date" id="rv-fec"></div><div><label for="rv-med">Medio de pago</label><select id="rv-med"><option>Transferencia</option><option>Efectivo</option></select></div></div>'+
     '<div id="rv-garw"><label for="rv-gar">Monto de garantía</label><select id="rv-gar"><option value="30000">$30.000</option></select></div><div class="st" id="rv-gl">Garantía a cobrar: <b>'+clp(garSel())+'</b></div><div class="err" id="rv-err"></div><button type="button" class="main" id="rv-ok" style="padding:10px">Registrar reserva y garantía</button></div><div id="rsvl"></div>';
@@ -2757,7 +2790,7 @@ var _gC=[];
 function gCupos(){
   var hs=hoyF(),T=getT(),o=[];
   T.forEach(function(t){if(t.contrato==='Full'&&t.spot)(t.vac||[]).forEach(function(v){if(v.hasta>=hs)o.push({tipo:'vac',spot:t.spot,desde:v.desde,hasta:v.hasta,libres:1,txt:t.spot+' · vacaciones de '+t.alias+' ('+fdm(v.desde)+' → '+fdm(v.hasta)+')'})})});
-  for(var n=1;n<=8;n++){var oc=spotOcc(n);if(!oc.lleno)o.push({tipo:'comp',spot:'Spot '+n,desde:hs,hasta:'',libres:2-oc.comp,txt:'Spot '+n+' · cupo compartido disponible ('+oc.comp+'/2 ocupado)'})}
+  for(var n=1;n<=window.spotNums().length;n++){var oc=spotOcc(n);if(!oc.lleno)o.push({tipo:'comp',spot:'Spot '+n,desde:hs,hasta:'',libres:2-oc.comp,txt:'Spot '+n+' · cupo compartido disponible ('+oc.comp+'/2 ocupado)'})}
   return o}
 function gSel(){return _gC[+$('rv-gc').value]||null}
 function gRead(){return{plan:$('rv-gp').value,dias:+$('rv-gn').value||1,desde:$('rv-gd').value}}
@@ -3247,7 +3280,7 @@ $('tl').addEventListener('click',function(e){
   var T=getT(),sp='<option value="">Seleccionar…</option>';
   if(b.dataset.gi!==undefined){
     var i=+b.dataset.gi,bx=$('gi'+i),t=T[i];if(bx.innerHTML){bx.innerHTML='';return}
-    sp+=[1,2,3,4,5,6,7,8].map(function(n){return '<option'+(t.spot==='Spot '+n?' selected':'')+'>Spot '+n+'</option>'}).join('');
+    sp+=window.spotNums().map(function(n){return '<option'+(t.spot==='Spot '+n?' selected':'')+'>Spot '+n+'</option>'}).join('');
     bx.innerHTML='<label>Incorporar como</label><select class="gic"><option>Compartido</option><option>Full</option></select><label>Spot</label><select class="gis">'+sp+'</select><div class="err"></div><button type="button" class="main" data-gisv="'+i+'" style="margin-top:10px;padding:10px">Confirmar incorporación</button>';return}
   if(b.dataset.gisv!==undefined){
     var j=+b.dataset.gisv,bx2=$('gi'+j),t2=T[j],co=bx2.querySelector('.gic').value,s2=bx2.querySelector('.gis').value,er=bx2.querySelector('.err');
@@ -3338,7 +3371,7 @@ $('tbaja').addEventListener('click',function(e){
   if(b.dataset.bh!==undefined){var h=$('bh'+b.dataset.bh);h.innerHTML=h.innerHTML?'':bajaPanel(B[+b.dataset.bh]);return}
   if(b.dataset.br!==undefined){
     var i=+b.dataset.br,bx=$('br'+i),t=B[i];if(bx.innerHTML){bx.innerHTML='';return}
-    var so='<option value="">Seleccionar…</option>'+[1,2,3,4,5,6,7,8].map(function(n){return '<option>Spot '+n+'</option>'}).join('');
+    var so='<option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option>Spot '+n+'</option>'}).join('');
     bx.innerHTML='<div class="hint" style="margin-top:8px">Revisa el historial antes de reincorporar. Conserva su usuario y clave; la condición de residente debe asignarse de nuevo.</div><label>Reincorporar como</label><select class="brc"><option>Full</option><option>Compartido</option><option>Guest</option></select><label>Spot</label><select class="brs">'+so+'</select><div class="brg hide"><label>Plan guest</label><select class="brgp"><option value="dia">Por día ($25.000 c/u)</option><option value="5">5 días · $100.000</option><option value="10">10 días · $180.000</option><option value="15">15 días · $250.000</option></select><label>Días (solo plan por día)</label><input type="number" class="brgn" min="1" max="30" value="1"><label>Inicio de la estadía</label><input type="date" class="brgd" value="'+hoyF()+'"></div><label>Fecha de reintegro</label><input type="date" class="brf" value="'+hoyF()+'"><div class="err"></div><button type="button" class="main" data-brok="'+i+'" style="margin-top:10px;padding:10px">Confirmar reincorporación</button>';return}
   var j=+b.dataset.brok,bx2=$('br'+j),t2=B[j],T=getT(),er=bx2.querySelector('.err'),q=function(c){return bx2.querySelector(c).value};
   var co=q('.brc'),sp=q('.brs'),f=q('.brf');
@@ -4469,7 +4502,7 @@ impFill();
 
 /* inventario: activos · insumos operacionales · insumos de oficina */
 var INVSEC='act',
-SALAS=[1,2,3],SPOTS=[1,2,3,4,5,6,7,8],
+SALAS=[1,2,3],SPOTS=window.spotNums(),
 ZONAS=['Spots','Hall','Administración','Sala común (recreación)','Cocina','Baño residuos'],
 ZBASE={
 'Spots':['Gabinete','Reposabrazo','Luz LED media luna','Silla taburete','Luz LED fotografías','Mesa de trabajo','Impresora térmica','Basurero','Espejos'],
@@ -4488,7 +4521,7 @@ ZNEW={
 ACMAP={'Reposabrazo':'Equipos de tatuaje','Luz LED media luna':'Equipos de tatuaje','Mesa de trabajo':'Equipos de tatuaje','Camilla / sillón de tatuaje':'Equipos de tatuaje','Carro auxiliar':'Equipos de tatuaje','Lámpara articulada':'Equipos de tatuaje','Luz LED fotografías':'Tecnología','Impresora térmica':'Tecnología','Impresora ink':'Tecnología','TV':'Tecnología','Proyector':'Tecnología','Notebook':'Tecnología','Soundbar':'Tecnología','Monitor':'Tecnología','Teclado y mouse':'Tecnología','Router / WiFi':'Tecnología','Teléfono':'Tecnología','Cámara de seguridad':'Tecnología','Consola / juegos':'Tecnología','Espejos':'Decoración','Letrero / neón':'Decoración','Cuadros / decoración':'Decoración','Contenedor cortopunzantes':'Sanitario / seguridad','Contenedor residuos biológicos':'Sanitario / seguridad','Dispensador de jabón':'Sanitario / seguridad','Dispensador de papel':'Sanitario / seguridad','Basurero':'Otro','Basurero reciclaje':'Otro','Secador de manos':'Otro','Dispensador de agua':'Otro','Refrigerador':'Otro','Microondas':'Otro','Sandwichera':'Otro','Hervidor':'Otro','Cafetera':'Otro','Vajilla':'Otro','Caja fuerte':'Otro'};
 function zItems(z){var out=[];(ZBASE[z]||[]).concat(ZNEW[z]||[]).forEach(function(x){if(out.indexOf(x)<0)out.push(x)});
  ld('actcat','[]').forEach(function(x){var n=typeof x==='string'?x:(x&&x.n),zz=typeof x==='string'?null:(x&&x.z);if(n&&(zz===null||zz===z)&&out.indexOf(n)<0)out.push(n)});return out}
-function acInfer(u){var t=nrm(u||'');if(!t)return null;var m=/spot\s*([1-8])/.exec(t),sa=/sala\s*([1-3])\b/.exec(t);
+function acInfer(u){var t=nrm(u||'');if(!t)return null;var m=/spot\s*(\d+)/.exec(t),sa=/sala\s*([1-3])\b/.exec(t);
  if(m)return{z:'Spots',sala:sa?sa[1]:'',spot:m[1]};
  if(/hall/.test(t))return{z:'Hall',sala:'',spot:''};
  if(/admin|recepci|oficina/.test(t))return{z:'Administración',sala:'',spot:''};
@@ -5502,7 +5535,7 @@ window.__nuevaClave=function(alias,prov){var box=$('fgAp');
 #vit .bio::first-letter{float:none;font:inherit;color:inherit;padding:0}</style>
 <script id="v4js">
 (function(){
-var old=window.dashR;if(typeof old!=='function')return;
+var old=window.dashR;if(typeof old!=='function'){var me=arguments.callee,n=(window.__v4n=(window.__v4n||0)+1);if(n<120)setTimeout(me,500);return}
 function h(v){return String(v||'').replace(/[&<>"]/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
 window.dashR=function(){
   old.apply(this,arguments);
@@ -5788,40 +5821,43 @@ document.addEventListener('click',function(e){
 },true);
 })();
 </script>
-<style id="v18">
-.sala-s{margin-top:8px;width:100%;min-height:42px!important;font-size:14px}
-#salares{margin:12px 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(20,20,24,.72);font-size:14px;line-height:1.5}
-#salares b{color:var(--pr)}#salares div{margin-top:8px}
-#sgrid .tag{background:rgba(255,255,255,.07)!important}
-</style>
-<script id="v18js">
+
+<script id="v19js">
 (function(){
-/* Spot → Sala (1 a 3). Se sincroniza con la clave salaMap: {"1":"2",...} */
-function leer(){try{return JSON.parse(localStorage.getItem('salaMap')||'{}')||{}}catch(e){return{}}}
-function quienes(i){var T=[];try{T=getT()}catch(e){}return T.filter(function(t){return t.spot==='Spot '+i}).map(function(t){return t.alias})}
-/* Para las tablets: sala de un artista según su spot */
-window.salaDe=function(alias){var M=leer(),T=[];try{T=getT()}catch(e){}var t=T.filter(function(x){return x.alias===alias})[0],m=t&&/^Spot (\d)$/.exec(t.spot||'');return m?(M[m[1]]||''):''};
-function resumen(G){
-  var M=leer(),R=document.getElementById('salares');
-  if(!R){R=document.createElement('div');R.id='salares';G.parentNode.insertBefore(R,G.nextSibling)}
-  R.textContent='';var h=document.createElement('strong');h.textContent='Distribución por sala';R.appendChild(h);
-  ['1','2','3',''].forEach(function(n){
-    var L=[1,2,3,4,5,6,7,8].filter(function(i){return (M[i]||'')===n});if(!n&&!L.length)return;
-    var d=document.createElement('div'),b=document.createElement('b');b.textContent=n?'Sala '+n:'Sin sala';d.appendChild(b);
-    d.appendChild(document.createTextNode(': '+(L.map(function(i){return 'Spot '+i+' ('+(quienes(i).join(', ')||'libre')+')'}).join(' · ')||'sin spots')));R.appendChild(d)});
+function T(){try{return getT()}catch(e){return[]}}
+function estado(n){var sp='Spot '+n,oc=spotOcc(n),g=false;try{g=!!guestAt(sp)}catch(e){}
+  if(g||oc.full>=1||oc.comp>=2)return{k:'full',t:g?'GUEST':'OCUPADO'};
+  return oc.comp===1?{k:'medio',t:'1 CUPO LIBRE'}:{k:'libre',t:'DESOCUPADO'}}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function guardar(c){localStorage.setItem('salaCfg',JSON.stringify(c));try{spots()}catch(e){}pintar(true)}
+function boton(txt,fn){var b=el('button','sm',txt),t;b.type='button';b.onclick=function(){if(b.dataset.ok){fn();return}b.dataset.ok=1;b.textContent='Confirmar: '+txt;t=setTimeout(function(){delete b.dataset.ok;b.textContent=txt},4000)};return b}
+function fila(n){var r=el('div','sl-r'),a=el('div'),L=T().filter(function(t){return t.spot==='Spot '+n}),st=estado(n);
+  a.appendChild(el('b',null,'Spot '+n));a.appendChild(el('small',null,L.map(function(t){return t.alias+' · '+(t.contrato||'')}).join(' | ')||'Sin artista'));r.appendChild(a);r.appendChild(el('em',st.k==='full'?'':'lib',st.t));return r}
+function pintar(forzar){
+  var G=document.getElementById('sgrid');if(!G||!G.children.length)return;
+  var R=document.getElementById('salares');
+  if(R&&!forzar&&R.__h===G.innerHTML)return;
+  if(!R){R=el('div');R.id='salares';G.parentNode.insertBefore(R,G)}
+  R.__h=G.innerHTML;R.textContent='';var c=salaCfg(),N=spotNums();
+  c.salas.forEach(function(s){var L=N.filter(function(n){return c.spots[n]===s}),box=el('div','sl-box'),h=el('div','sl-h');h.appendChild(el('span',null,'Sala '+s));h.appendChild(el('span',null,L.length+(L.length===1?' spot':' spots')));box.appendChild(h);L.forEach(function(n){box.appendChild(fila(n))});R.appendChild(box)});
+  var P=N.filter(function(n){return !c.spots[n]});
+  if(P.length){var box=el('div','sl-box'),h=el('div','sl-h','Por fijar (una sola vez)');box.appendChild(h);
+    P.forEach(function(n){var r=fila(n),q=el('select');q.add(new Option('Fijar en…',''));c.salas.forEach(function(s){q.add(new Option('Sala '+s,s))});
+      q.onchange=function(){if(!q.value)return;var v=+q.value,ok=boton('Fijar en Sala '+v,function(){var k=salaCfg();k.spots[n]=v;guardar(k)});q.replaceWith(ok);ok.click()};r.appendChild(q);box.appendChild(r)});R.appendChild(box)}
+  var add=el('div','sl-add');
+  add.appendChild(boton('+ Nueva sala',function(){var k=salaCfg();k.salas.push(Math.max.apply(null,k.salas)+1);guardar(k)}));
+  add.appendChild(boton('+ Nuevo spot',function(){var k=salaCfg(),n=spotNums().length+1;k.spots[n]=0;guardar(k)}));
+  R.appendChild(add);
 }
-function pintar(){
-  var G=document.getElementById('sgrid');if(!G||!G.children.length||G.querySelector('.sala-s'))return;
-  var M=leer();
-  [].forEach.call(G.children,function(card,k){
-    var i=k+1;if(i>8)return;var sel=document.createElement('select');sel.className='sala-s';sel.setAttribute('aria-label','Sala del Spot '+i);
-    [['','Sin sala'],['1','Sala 1'],['2','Sala 2'],['3','Sala 3']].forEach(function(o){sel.add(new Option(o[1],o[0]))});
-    sel.value=M[i]||'';
-    sel.onchange=function(){var N=leer();if(sel.value)N[i]=sel.value;else delete N[i];localStorage.setItem('salaMap',JSON.stringify(N));resumen(G)};
-    card.appendChild(sel)});
-  resumen(G);
-}
-new MutationObserver(pintar).observe(document.body,{childList:true,subtree:true});
+function rotulos(){var m=document.getElementById('mvs');if(!m)return;var c=salaCfg();[].forEach.call(m.options,function(o){var x=/^Spot (\d+)/.exec(o.value);if(!x||o.dataset.r)return;o.dataset.r=1;o.value=x[0];o.text=x[0]+(c.spots[x[1]]?' · Sala '+c.spots[x[1]]:'')})}
+function libres(){var D=document.getElementById('adash'),m=document.getElementById('dmes');if(!D||!m||document.getElementById('libres')||!T().length)return;
+  try{var c=salaCfg(),V=[],M=[];spotNums().forEach(function(n){var st=estado(n),t='Spot '+n+(c.spots[n]?' (Sala '+c.spots[n]+')':'');if(st.k==='libre')V.push(t);else if(st.k==='medio')M.push(t)});
+  var d=el('div');d.id='libres';d.appendChild(el('h4',null,'Puestos desocupados · por llenar'));var w=el('div','n');
+  [[V.length,'spots sin artista'],[M.length,'cupos compartidos libres']].forEach(function(p){var x=el('div');x.appendChild(el('b',null,p[0]));x.appendChild(el('span',null,p[1]));w.appendChild(x)});d.appendChild(w);
+  d.appendChild(el('p',null,'Sin artista: '+(V.join(' · ')||'ninguno')));d.appendChild(el('p',null,'Falta compañero: '+(M.join(' · ')||'ninguno')));
+  var ref=m;while(ref.parentNode!==D&&ref.parentNode)ref=ref.parentNode;D.insertBefore(d,ref.nextSibling)}catch(e){}}
+var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;pintar();rotulos();libres()},80)}).observe(document.body,{childList:true,subtree:true});
+window.salaDe=function(a){var t=T().filter(function(x){return x.alias===a})[0],x=t&&/^Spot (\d+)$/.exec(t.spot||'');return x?(salaCfg().spots[x[1]]||''):''};
 })();
 </script>
 </body>
