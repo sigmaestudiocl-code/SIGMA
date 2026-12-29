@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.1">
+<meta name="app-build" content="2026-12-29.2">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -919,7 +919,7 @@ button:not(:disabled):active{transform:scale(.98)}
 <div id="syncov" style="position:fixed;inset:0;z-index:99999;background:#111;color:#eee;display:flex;align-items:center;justify-content:center;font:15px "Plus Jakarta Sans",system-ui,sans-serif">Cargando datos…</div>
 <script>
 (function(){
-var LOCAL=/^(rem_|rst)/,C={},L={},T={},V={},dirty={},LS,db,done=false,chip,ORIG,SZ=60000;
+var LOCAL=/^(rem_|rst)/,ADM=/^libro$/,MODE='off',C={},L={},T={},V={},dirty={},LS,db,done=false,chip,ORIG,SZ=60000;
 function status(t){try{if(!chip){chip=document.createElement('div');chip.style.cssText='position:fixed;left:8px;bottom:6px;z-index:9998;font:12px "Plus Jakarta Sans",system-ui,sans-serif;color:#fff;background:rgba(0,0,0,.75);padding:3px 8px;border-radius:8px;max-width:90vw';chip.style.pointerEvents='auto';chip.onclick=function(){if(!window.__KIOSK&&window.__staffLogin)window.__staffLogin()};document.body.appendChild(chip)}chip.textContent=t;if(window.__KIOSK)chip.style.display=/^(⚠|Sin conexión|Modo local)/.test(t)?'':'none'}catch(e){}}
 function run(){if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',run);return}
   var o=document.getElementById('syncov');if(o)o.remove();
@@ -932,27 +932,47 @@ function install(){
   P.removeItem=function(k){if(this!==LS||LOCAL.test(k))return ORIG.rem.call(this,k);delete C[k];push(k)};
   window.__kvReset=function(){Object.keys(C).forEach(function(k){delete C[k];push(k)});var ks=[],i;for(i=0;i<LS.length;i++)ks.push(ORIG.key.call(LS,i));ks.forEach(function(k){if(k&&!LOCAL.test(k))ORIG.rem.call(LS,k)})};
 }
-function ingest(snap){
+/* Claves solo para administración: viven en la colección kvadm */
+function col(k){return MODE!=='off'&&ADM.test(k)?'kvadm':'kv'}
+function quitar(){['libro'].forEach(function(k){delete C[k];delete L[k];ORIG.rem.call(LS,k)})}
+function roles(u){
+  return db.doc('staff/'+String(u.email||'').toLowerCase()).get().then(function(d){
+    if(((d.data()||{}).rol||'')!=='admin'){MODE='tat';quitar();return}
+    return db.collection('kvadm').get().then(function(a){
+      var hay=a.docs.some(function(x){return (x.data()||{}).k==='libro'}),mover=Promise.resolve();
+      if(!hay&&L.libro&&L.libro.length){
+        try{ORIG.set.call(LS,'rem_libro_respaldo',C.libro)}catch(e){}
+        var b=db.batch(),ch=L.libro;
+        ch.forEach(function(c,i){b.set(db.doc('kvadm/libro__'+i),{k:'libro',i:i,n:ch.length,d:c});b.delete(db.doc('kv/libro__'+i))});
+        mover=b.commit();
+      }
+      return mover.then(function(){MODE='adm';if(hay)ingest(a,'kvadm')});
+    });
+  }).catch(function(){MODE='off'});
+}
+function ingest(snap,cn){
+  cn=cn||'kv';
   var G={},ch=false;
-  snap.docs.forEach(function(d){var x=d.data();if(x&&x.k){(G[x.k]=G[x.k]||[]).push(x)}});
+  snap.docs.forEach(function(d){var x=d.data();if(x&&x.k&&col(x.k)===cn){(G[x.k]=G[x.k]||[]).push(x)}});
   Object.keys(G).forEach(function(k){var a=G[k].sort(function(p,q){return p.i-q.i}),n=a[0].n;
     if(a.length!==n||a.some(function(x,i){return x.n!==n||x.i!==i}))return;
     var v=a.map(function(x){return x.d}).join('');L[k]=a.map(function(x){return x.d});
     if(!dirty[k]&&C[k]!==v){C[k]=v;ch=true}});
-  Object.keys(L).forEach(function(k){if(!G[k]&&!dirty[k]){delete L[k];if(k in C){delete C[k];ch=true}}});
+  Object.keys(L).forEach(function(k){if(col(k)===cn&&!G[k]&&!dirty[k]){delete L[k];if(k in C){delete C[k];ch=true}}});
   return ch}
 function push(k){dirty[k]=1;V[k]=(V[k]||0)+1;clearTimeout(T[k]);T[k]=setTimeout(function(){flush(k,V[k])},500)}
 function flush(k,ver){
   var v=Object.prototype.hasOwnProperty.call(C,k)?C[k]:null,old=L[k]||[],ch=[],ops=[],i;
   if(v!==null){if(!v.length)ch=[''];for(i=0;i<v.length;i+=SZ)ch.push(v.slice(i,i+SZ))}
   var all=old.length!==ch.length;
-  ch.forEach(function(c,j){if(all||old[j]!==c)ops.push(db.doc('kv/'+k+'__'+j).set({k:k,i:j,n:ch.length,d:c}))});
-  for(i=ch.length;i<old.length;i++)ops.push(db.doc('kv/'+k+'__'+i).delete());
+  ch.forEach(function(c,j){if(all||old[j]!==c)ops.push(db.doc(col(k)+'/'+k+'__'+j).set({k:k,i:j,n:ch.length,d:c}))});
+  for(i=ch.length;i<old.length;i++)ops.push(db.doc(col(k)+'/'+k+'__'+i).delete());
   L[k]=ch;
   Promise.all(ops).then(function(){if(V[k]===ver)delete dirty[k];status('● Sincronizado')}).catch(function(){delete dirty[k];status('⚠ Sin permiso de edición o sin conexión')})}
 function seed(){var ks=[],i;for(i=0;i<LS.length;i++)ks.push(ORIG.key.call(LS,i));
   ks.forEach(function(k){if(k&&!LOCAL.test(k)){C[k]=ORIG.get.call(LS,k);push(k)}})}
-function live(){db.collection('kv').onSnapshot(function(s){if(ingest(s)){try{badges()}catch(e){}try{updBell()}catch(e){}}},function(){status('⚠ Sin conexión')})}
+function escuchar(cn){db.collection(cn).onSnapshot(function(s){if(ingest(s,cn)){try{badges()}catch(e){}try{updBell()}catch(e){}}},function(){status('⚠ Sin conexión')})}
+function live(){escuchar('kv');if(MODE==='adm')escuchar('kvadm')}
 var to=setTimeout(function(){status('Modo local: tiempo agotado '+(window.__authErr||''));go()},10000);
 try{
   window.__status=status;status('Conectando…');
@@ -971,7 +991,9 @@ try{
       install();var empty=!ingest(snap)&&snap.empty;
       if(empty)seed();
       ['rst1','rst2'].forEach(function(k){ORIG.set.call(LS,k,'1')});
+      return roles(u).then(function(){
       live();try{window.__SB.staff(db)}catch(e){}clearTimeout(to);status('● Sincronizado · '+(u.email||''));go()
+      });
     }).catch(function(e){clearTimeout(to);status('Modo local: '+(e&&(e.code||e.message)||'sin conexión')+' · toca aquí');go()})
   });
 }catch(e){clearTimeout(to);go()}
