@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.5">
+<meta name="app-build" content="2026-12-29.6">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -5786,6 +5786,42 @@ document.addEventListener('click',function(e){
     else{admin=true;vista(true)}
   }catch(x){console.error(x)}},0);
 },true);
+})();
+</script>
+<style id="v18">
+.sala-s{margin-top:8px;width:100%;min-height:42px!important;font-size:14px}
+#salares{margin:12px 0;padding:14px 16px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:rgba(20,20,24,.72);font-size:14px;line-height:1.5}
+#salares b{color:var(--pr)}#salares div{margin-top:8px}
+#sgrid .tag{background:rgba(255,255,255,.07)!important}
+</style>
+<script id="v18js">
+(function(){
+/* Spot → Sala (1 a 3). Se sincroniza con la clave salaMap: {"1":"2",...} */
+function leer(){try{return JSON.parse(localStorage.getItem('salaMap')||'{}')||{}}catch(e){return{}}}
+function quienes(i){var T=[];try{T=getT()}catch(e){}return T.filter(function(t){return t.spot==='Spot '+i}).map(function(t){return t.alias})}
+/* Para las tablets: sala de un artista según su spot */
+window.salaDe=function(alias){var M=leer(),T=[];try{T=getT()}catch(e){}var t=T.filter(function(x){return x.alias===alias})[0],m=t&&/^Spot (\d)$/.exec(t.spot||'');return m?(M[m[1]]||''):''};
+function resumen(G){
+  var M=leer(),R=document.getElementById('salares');
+  if(!R){R=document.createElement('div');R.id='salares';G.parentNode.insertBefore(R,G.nextSibling)}
+  R.textContent='';var h=document.createElement('strong');h.textContent='Distribución por sala';R.appendChild(h);
+  ['1','2','3',''].forEach(function(n){
+    var L=[1,2,3,4,5,6,7,8].filter(function(i){return (M[i]||'')===n});if(!n&&!L.length)return;
+    var d=document.createElement('div'),b=document.createElement('b');b.textContent=n?'Sala '+n:'Sin sala';d.appendChild(b);
+    d.appendChild(document.createTextNode(': '+(L.map(function(i){return 'Spot '+i+' ('+(quienes(i).join(', ')||'libre')+')'}).join(' · ')||'sin spots')));R.appendChild(d)});
+}
+function pintar(){
+  var G=document.getElementById('sgrid');if(!G||!G.children.length||G.querySelector('.sala-s'))return;
+  var M=leer();
+  [].forEach.call(G.children,function(card,k){
+    var i=k+1;if(i>8)return;var sel=document.createElement('select');sel.className='sala-s';sel.setAttribute('aria-label','Sala del Spot '+i);
+    [['','Sin sala'],['1','Sala 1'],['2','Sala 2'],['3','Sala 3']].forEach(function(o){sel.add(new Option(o[1],o[0]))});
+    sel.value=M[i]||'';
+    sel.onchange=function(){var N=leer();if(sel.value)N[i]=sel.value;else delete N[i];localStorage.setItem('salaMap',JSON.stringify(N));resumen(G)};
+    card.appendChild(sel)});
+  resumen(G);
+}
+new MutationObserver(pintar).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
