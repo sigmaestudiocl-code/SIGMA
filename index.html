@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-30.5">
+<meta name="app-build" content="2026-12-30.9">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -339,7 +339,7 @@ function clean(r){
   var c={nombre:S(r.nombre,120),extranjero:!!r.extranjero,documento:S(r.documento,40),nacionalidad:S(r.nacionalidad,60),direccion:S(r.direccion,200),comuna:S(r.comuna,80),ciudad:S(r.ciudad,80),region:S(r.region,80),pais:S(r.pais,60),estado:S(r.estado,80),cp:S(r.cp,20),nacimiento:S(r.nacimiento,12),telefono:S(r.telefono,30),correo:S(r.correo,120),artista:S(r.artista,60),creado:S(r.creado,40)||new Date().toISOString(),clave:k,folio:S(r.folio,30)};
   if(r.menor&&r.rep&&typeof r.rep==='object'){c.menor=true;c.rep={nombre:S(r.rep.nombre,120),documento:S(r.rep.documento,40),parentesco:S(r.rep.parentesco,40),telefono:S(r.rep.telefono,30),cedulaFrente:IMG(r.rep.cedulaFrente),cedulaReverso:IMG(r.rep.cedulaReverso),firma:IMG(r.rep.firma),fecha:S(r.rep.fecha,40)}}
   var q=r.consentimiento;
-  if(q&&typeof q==='object'&&q.aprobado&&IMG(q.firma)){c.consentimiento={aprobado:true,fecha:S(q.fecha,40),firma:IMG(q.firma),fotos:!!q.fotos,datos:'Ley 19.628 mod. Ley 21.719',datosAcepta:!!q.datosAcepta};c.estado='firmado_cliente';c.vistoArt=false}
+  if(q&&typeof q==='object'&&q.aprobado&&IMG(q.firma)){c.consentimiento={aprobado:true,fecha:S(q.fecha,40),firma:IMG(q.firma),fotos:!!q.fotos,datos:'Ley 19.628 mod. Ley 21.719',datosAcepta:!!q.datosAcepta,cita:S(q.cita,80)};c.estado='firmado_cliente';c.vistoArt=false}
   return c;
 }
 function rank(x){return !x?-1:(x.estado==='firmado_cliente'?1:((x.estado||x.procedimiento)?2:0))}
@@ -376,14 +376,14 @@ SB.staff=function(db){
   function pubCitas(){
     try{
       var hy=hoy(),best={};
-      jget('agenda','[]').forEach(function(e){if(!e||e.owner==='ADMIN'||!e.doc||!e.fecha||e.fecha<hy||e.__r)return;var b=best[e.doc],ini=String(e.ini||'');if(!b||e.fecha<b.f||(e.fecha===b.f&&ini<b.i))best[e.doc]={f:String(e.fecha),o:String(e.owner),i:ini}});
+      jget('agenda','[]').forEach(function(e){if(!e||e.owner==='ADMIN'||!e.doc||!e.fecha||e.fecha<hy||e.__r||(window.__cubierta&&window.__cubierta(e)))return;var b=best[e.doc],ini=String(e.ini||'');if(!b||e.fecha<b.f||(e.fecha===b.f&&ini<b.i))best[e.doc]={f:String(e.fecha),o:String(e.owner),i:ini}});
       var want={};
       Promise.all(Object.keys(best).map(function(k){return sha('sigma-cita|'+k).then(function(h){want[h]=1;return db.doc('citas/'+h).set(best[k])})})).then(function(){
         return db.collection('citas').get().then(function(s){s.docs.forEach(function(d){if(!want[d.id])d.ref.delete()})});
       }).catch(function(){});
     }catch(e){}
   }
-  P.setItem=function(k,v){var r=prev.apply(this,arguments);if(this===localStorage){if(k==='agenda'){clearTimeout(tc);tc=setTimeout(pubCitas,4000)}else if(k==='tatuadores'){clearTimeout(ta);ta=setTimeout(pubArt,2500)}}return r};
+  P.setItem=function(k,v){var r=prev.apply(this,arguments);if(this===localStorage){if(k==='agenda'){clearTimeout(tc);tc=setTimeout(pubCitas,4000)}else if(k==='clientes'){clearTimeout(tc);tc=setTimeout(pubCitas,4000)}else if(k==='tatuadores'){clearTimeout(ta);ta=setTimeout(pubArt,2500)}}return r};
   setTimeout(pubArt,3000);setTimeout(pubCitas,5000);setInterval(pubCitas,1800000);
   function relink(){try{var L=jget('clientes','[]'),T=(typeof getT==='function'?getT():jget('tatuadores','[]')),Ag=jget('agenda','[]'),ch=false;
     L.forEach(function(c){if(!c||!c.consentimiento||c.artista)return;var d=window.__dayOf(c.consentimiento.fecha),k=String(c.clave||'').split('~')[0];
@@ -914,7 +914,7 @@ header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-wid
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 H</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 I</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -2410,8 +2410,13 @@ function normDoc(s){
   var a=s.replace(/[^0-9a-zA-Z]/g,'').toUpperCase();return a.length>=5?a:'';
 }
 function docKey(){return $('ext').checked?$('ndoc').value.replace(/[^0-9a-zA-Z]/g,'').toUpperCase():(rutOk($('rut').value)?cleanRut($('rut').value):'')}
-function citaHoy(k){return k?AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k&&e.fecha===hoyF()&&!bloqueada(e.owner)}).sort(function(a,b){return a.ini<b.ini?-1:1})[0]:null}
-function msgFecha(k){var A=k?AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k}).sort(function(a,b){return a.fecha<b.fecha?1:-1}):[];if(!A.length)return 'No tienes una cita agendada: pide a tu tatuador que te agende para poder llenar el consentimiento';var f=A[0].fecha,fx=f.slice(8)+'/'+f.slice(5,7);return f>hoyF()?'Tu cita es el '+fx+': el consentimiento solo se puede llenar el día de tu sesión.':'Tu cita fue el '+fx+': el consentimiento solo se puede llenar el día de la sesión. Pide a tu tatuador que te reagende.'}
+function firmadosHoy(k){var h=hoyF(),o={};['clientes','archivo','consLog'].forEach(function(q){try{JSON.parse(localStorage.getItem(q)||'[]').forEach(function(x){var c=x&&x.consentimiento;if(c&&kb(x)===k&&window.__dayOf(c.fecha)===h)o[c.fecha]=String(c.cita||'')})}catch(e){}});return Object.keys(o).map(function(f){return o[f]})}
+function citasLibresHoy(k){var A=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k&&e.fecha===hoyF()&&!bloqueada(e.owner)}).sort(function(a,b){return a.ini<b.ini?-1:1}),sueltos=0;
+  firmadosHoy(k).forEach(function(c){var p=c.split(';'),i=-1;A.some(function(e,n){if(c&&(String(e.id)===p[0]||e.owner+'|'+e.ini===p[1])){i=n;return true}});if(i>-1)A.splice(i,1);else if(!c)sueltos++});
+  return A.slice(sueltos)}
+window.__cubierta=function(e){return e.fecha===hoyF()&&!citasLibresHoy(e.doc).some(function(x){return x.id===e.id})};
+function citaHoy(k){return k?citasLibresHoy(k)[0]||null:null}
+function msgFecha(k){if(k&&firmadosHoy(k).length&&!citaHoy(k))return 'Ya firmaste el consentimiento de tu sesión de hoy. Para firmar otro, tu tatuador debe agendarte una nueva sesión.';var A=k?AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k}).sort(function(a,b){return a.fecha<b.fecha?1:-1}):[];if(!A.length)return 'No tienes una cita agendada: pide a tu tatuador que te agende para poder llenar el consentimiento';var f=A[0].fecha,fx=f.slice(8)+'/'+f.slice(5,7);return f>hoyF()?'Tu cita es el '+fx+': el consentimiento solo se puede llenar el día de tu sesión.':'Tu cita fue el '+fx+': el consentimiento solo se puede llenar el día de la sesión. Pide a tu tatuador que te reagende.'}
 function citaDe(k){return k?AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k&&e.fecha>=hoyF()&&!bloqueada(e.owner)}).sort(function(a,b){return (a.fecha+a.ini)<(b.fecha+b.ini)?-1:1})[0]:null}
 (function(){var h=document.createElement('div');h.className='hint';h.id='h-ag';$('bl-ext').parentNode.insertBefore(h,$('bl-ext').nextSibling)})();
 function liveAg(){
@@ -3003,7 +3008,8 @@ $('cf').addEventListener('submit',function(ev){
   ok=setErr('datos',$('datos').checked?'':'Debes confirmar que fuiste informado/a sobre el tratamiento de tus datos personales')&&ok;
   ok=setErr('firma',firmado?'':'Falta la firma del cliente')&&ok;
   if(!ok)return;
-  var ev0=citaHoy(cur.clave);if(!ev0){setErr('firma',msgFecha(cur.clave)+' No puedes firmar el consentimiento.');try{$('e-firma').scrollIntoView({block:'center'})}catch(x){}return}var reg={aprobado:true,fecha:new Date().toISOString(),firma:(window.__sigSmall?window.__sigSmall(cv):cv.toDataURL('image/png')),fotos:$('fotos').checked,datos:'Ley 19.628 mod. Ley 21.719',datosAcepta:$('datos').checked};
+  var ev0=citaHoy(cur.clave);if(!ev0){setErr('firma',msgFecha(cur.clave)+' No puedes firmar el consentimiento.');try{$('e-firma').scrollIntoView({block:'center'})}catch(x){}return}var reg={aprobado:true,fecha:new Date().toISOString(),firma:(window.__sigSmall?window.__sigSmall(cv):cv.toDataURL('image/png')),fotos:$('fotos').checked,datos:'Ley 19.628 mod. Ley 21.719',datosAcepta:$('datos').checked,cita:ev0.id+';'+ev0.owner+'|'+ev0.ini};
+  try{var lg=JSON.parse(localStorage.getItem('consLog')||'[]').slice(-100);lg.push({clave:cur.clave,consentimiento:{fecha:reg.fecha,cita:reg.cita}});localStorage.setItem('consLog',JSON.stringify(lg))}catch(e){}
   try{var l=JSON.parse(localStorage.getItem('clientes')||'[]');l.forEach(function(x){if(clave(x)===cur.clave){x.consentimiento=reg;x.trabajo={estilo:ev0.estilo||'',tam:ev0.tam||0,color:ev0.color||'',zona:ev0.zona||''};x.estado='firmado_cliente';x.vistoArt=false;hist(x,'Consentimiento firmado por el cliente','Cliente');try{noti(x.artista,'Nuevo consentimiento firmado por '+x.nombre+' ('+x.folio+')'+matchTxt(x))}catch(n){}}});localStorage.setItem('clientes',JSON.stringify(l))}catch(e){}
   $('cf').classList.add('hide');
   finCliente(cur);var _x='<div class="ok"><h2>✓ Consentimiento firmado</h2><dl><dt>Folio</dt><dd>'+esc(cur.folio)+'</dd><dt>Cliente</dt><dd>'+esc(cur.nombre)+'</dd><dt>Documento</dt><dd>'+esc(cur.documento)+'</dd><dt>Artista</dt><dd>'+esc(cur.artista)+'</dd><dt>Fecha</dt><dd>'+new Date().toLocaleString('es-CL')+'</dd><dt>Firma</dt><dd><img alt="Firma" src="'+reg.firma+'" style="width:100%;max-width:260px;background:#fff;border-radius:6px"></dd></dl></div>';
@@ -3022,7 +3028,7 @@ $("f").addEventListener("submit",function(ev){
     artista:$("artista").value,creado:new Date().toISOString()};
   if(esMenor())c.menor=true,c.rep={nombre:$("rnom").value.trim(),documento:$("rdoc").value.trim(),parentesco:$("rpar").value,telefono:$("rtel").value.trim(),cedulaFrente:repImg.f,cedulaReverso:repImg.b,firma:repPad.data(),fecha:new Date().toISOString()};
   c.clave=ext?$("ndoc").value.replace(/[^0-9a-zA-Z]/g,"").toUpperCase():cleanRut($("rut").value);c.folio=(function(){try{var q=JSON.parse(localStorage.getItem("clientes")||"[]").filter(function(x){return clave(x)===c.clave&&!x.consentimiento&&x.folio})[0];return q?q.folio:folioNuevo()}catch(e){return folioNuevo()}})();
-  try{var l0=JSON.parse(localStorage.getItem("clientes")||"[]");window.__park(l0,c.clave,fD(new Date()));var l=l0.filter(function(x){return clave(x)!==c.clave});l.push(c);localStorage.setItem("clientes",JSON.stringify(l))}catch(e){}
+  try{var l0=JSON.parse(localStorage.getItem("clientes")||"[]");window.__park(l0,c.clave,fD(new Date()));if(!(window.__SB&&window.__SB.mode==='client'))l0.forEach(function(x){if(x.consentimiento&&clave(x)===c.clave)x.clave=c.clave+'~'+Date.parse(x.consentimiento.fecha)});var l=l0.filter(function(x){return clave(x)!==c.clave});l.push(c);localStorage.setItem("clientes",JSON.stringify(l))}catch(e){}
   var rows=[["Nombre",c.nombre],[ext?"Documento":"RUT",c.documento],["Nacionalidad",c.nacionalidad],["Dirección",c.direccion+", "+c.comuna+", "+c.ciudad],["Región",c.region],["Nacimiento",c.nacimiento],["Teléfono",c.telefono],["Correo",c.correo],["Artista",c.artista]].concat(c.rep?[["Representante legal",c.rep.nombre+" ("+c.rep.parentesco+") · "+c.rep.documento]]:[]);
   $("res").innerHTML='<div class="ok"><h2>✓ Cliente registrado</h2><dl>'+rows.map(function(r){return"<dt>"+r[0]+"</dt><dd>"+esc(r[1])+"</dd>"}).join("")+"</dl></div>";
   irConsent(c);
@@ -3742,7 +3748,7 @@ $('rut').addEventListener('input',function(){
   try{bloquear(true,false)}catch(e){}
   a.textContent='✓ Ya estás registrado/a: revisa tus datos, corrige lo que haya cambiado y continúa.'});
 // Si intenta llenar el consentimiento fuera del día de la sesión, se avisa al tatuador para reagendar
-var _ckA=checkAgenda;checkAgenda=function(){var r=_ckA();try{var k=docKey();if(k&&!citaHoy(k)){var e=AGL().filter(function(x){return x.owner!=='ADMIN'&&x.doc===k}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0];if(e)noti(e.owner,'El cliente '+fn(e.titulo)+' intentó llenar el consentimiento fuera del día de su sesión ('+fCL(e.fecha)+'). Reagenda la cita para el día de asistencia.','fd:'+e.id+':'+hoyF())}}catch(x){}return r};
+var _ckA=checkAgenda;checkAgenda=function(){var r=_ckA();try{var k=docKey();if(k&&!citaHoy(k)&&!firmadosHoy(k).length){var e=AGL().filter(function(x){return x.owner!=='ADMIN'&&x.doc===k}).sort(function(a,b){return a.fecha<b.fecha?1:-1})[0];if(e)noti(e.owner,'El cliente '+fn(e.titulo)+' intentó llenar el consentimiento fuera del día de su sesión ('+fCL(e.fecha)+'). Reagenda la cita para el día de asistencia.','fd:'+e.id+':'+hoyF())}}catch(x){}return r};
 
 // Contabilización: consentimiento del día aprobado por administración (o total pagado en la reserva) para TODOS los casos
 consOk=function(x){
@@ -5758,8 +5764,10 @@ var SRC='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAIAAAABzCAYAAABQOAp8AAAKw
 var LI=new Image();LI.onload=function(){var c=document.createElement('canvas');c.width=LI.width;c.height=LI.height;c.getContext('2d').drawImage(LI,0,0);window.__sigmaPng={d:c.toDataURL('image/png'),r:LI.width/LI.height}};LI.src=SRC;
 function make(boot){var d=document.createElement('div');d.className='sgl'+(boot?' boot':'');d.setAttribute('role','status');d.setAttribute('aria-label','Cargando');
   d.innerHTML='<div><svg viewBox="0 0 100 100"><defs><linearGradient id="sglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6007e"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs><circle class="bgc" cx="50" cy="50" r="46"/><circle class="pc" cx="50" cy="50" r="46" pathLength="100"/></svg><img alt="" src="'+SRC+'"></div>';
+  if(boot){var m=d.querySelector('img'),g=m.cloneNode();g.className='dim';m.parentNode.insertBefore(g,m);var t=document.createElement('div'),u='url("'+SRC+'") center/contain no-repeat';t.className='tinta';t.style.webkitMask=u;t.style.mask=u;m.parentNode.appendChild(t)}
   document.body.appendChild(d);return d}
 function end(d){var bt=d.classList.contains('boot');d.classList.add('fin');if(bt){var l=document.querySelector('#home .logo');if(l){l.classList.add('sgin');setTimeout(function(){l.classList.remove('sgin')},1000)}}setTimeout(function(){d.remove()},bt?850:380)}
+document.addEventListener('click',function(e){if(!e.target.closest||!e.target.closest('[data-rvp],[data-rvs],[data-ad]')||boot||cur)return;var d=make(false);setTimeout(function(){end(d)},1100)});
 var boot=make(true);setTimeout(function(){end(boot);boot=null},3000);
 /* Aparece mientras haya un aviso visible de carga (texto que termina en …) */
 var RX=/^\s*(Cargando|Publicando|Subiendo|Generando|Importando|Leyendo|Enviando|Procesando|Conectando|Verificando|Guardando|Sincronizando)\b[^\n]{0,80}(…|\.\.\.)\s*$/i;
@@ -6090,7 +6098,12 @@ body[data-role=art]::before,body[data-role=art]::after{--abg:none}
 .sgl.boot{background:#000!important;overflow:hidden}
 .sgl.boot>div{width:160px;height:160px;background:none;box-shadow:none}
 .sgl.boot svg{display:none}
-.sgl.boot img{width:160px;height:auto;max-height:160px;object-fit:contain;animation:sgbeat2 1.2s ease-in-out infinite}
+.sgl.boot img{width:160px;height:auto;max-height:160px;object-fit:contain;height:160px;-webkit-mask:linear-gradient(105deg,#000 42%,transparent 58%) 100% 0/300% 100% no-repeat;mask:linear-gradient(105deg,#000 42%,transparent 58%) 100% 0/300% 100% no-repeat;animation:sgink 2.8s cubic-bezier(.45,0,.25,1) forwards}
+.sgl.boot img.dim{animation:none;opacity:.12;-webkit-mask:none;mask:none}
+@keyframes sgink{to{-webkit-mask-position:0 0;mask-position:0 0}}
+.sgl.boot .tinta{position:absolute;inset:0;background:linear-gradient(105deg,transparent 38%,#e6007e 47%,#00d4ff 54%,transparent 62%) 100% 0/300% 100% no-repeat;animation:sgtinta 2.8s cubic-bezier(.45,0,.25,1) forwards}
+@keyframes sgtinta{to{background-position:0 0}}
+.sgl.boot.fin img.dim{opacity:0}
 @keyframes sgbeat2{0%,45%,100%{transform:scale(1)}12%{transform:scale(1.18)}22%{transform:scale(1.02)}32%{transform:scale(1.12)}}
 #home .logo:not(#_){animation:none!important}
 .sgl.boot{transition:opacity .6s ease .2s}
@@ -6099,6 +6112,15 @@ body[data-role=art]::before,body[data-role=art]::after{--abg:none}
 #home .logo.sgin:not(#_){animation:sgin .9s ease-out both!important}
 @keyframes sgin{from{transform:scale(1.6);filter:blur(18px);opacity:0}}
 @keyframes sgpulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(230,0,126,.3))}30%{transform:scale(1.06);filter:drop-shadow(0 0 22px #e6007e)}65%{transform:scale(1.03);filter:drop-shadow(0 0 22px #00d4ff)}}
+</style>
+<style id="v26">
+.sgl:not(.boot) img{width:40px!important;filter:brightness(0) invert(1);animation:sglate 1.2s ease-in-out infinite!important}
+.sgl:not(.boot) svg{animation:sggira 1.6s linear infinite}
+.sgl:not(.boot) .pc{animation:sgarco 1.6s ease-in-out infinite!important}
+.sgl.fin:not(.boot) .pc{animation:none!important;stroke-dashoffset:0}
+@keyframes sglate{0%,45%,100%{transform:scale(1)}12%{transform:scale(1.16)}22%{transform:scale(1.02)}32%{transform:scale(1.1)}}
+@keyframes sggira{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
+@keyframes sgarco{0%,100%{stroke-dashoffset:88}50%{stroke-dashoffset:25}}
 </style>
 </body>
 </html>
