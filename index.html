@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.8">
+<meta name="app-build" content="2026-12-29.13">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -163,6 +163,16 @@ body.atheme{--bg:rgba(0,0,0,.35);--card:rgba(18,18,20,.9);--tx:#f0ece6;--mut:#a3
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-messaging-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-check-compat.js"></script>
+<script id="v25js">
+/* App Check: certifica que las solicitudes salen de esta app. Si falla, la app sigue funcionando
+   mientras «Aplicar» esté desactivado en la consola. La clave de sitio es pública. */
+window.sigmaCheck=function(app){
+  try{firebase.appCheck(app).activate(new firebase.appCheck.ReCaptchaEnterpriseProvider('6LfKVVQuAAAAAK7Lua0Ozdpxgl0Qb62f7LAtDN9d'),true)}
+  catch(e){console.warn('App Check:',e&&e.message)}
+  return app;
+};
+</script>
 <script>/* Clave pública VAPID (Firebase → Configuración → Cloud Messaging → Certificados push web). Pégala entre las comillas. */window.SIGMA_VAPID=window.SIGMA_VAPID||'BAKeYJZB2QvGT4kPZxWKAuRmPwvH_lImX6iJoXMz9p6_Y8y-PAEeVZ56NhVYWucEOt83c-dH0WvRLxwpOaeEPRc';</script>
 <script>window.__staffLogin=function(){
 if(!window.firebase)return;
@@ -194,7 +204,7 @@ if(staff){
    if(pw.length<6){nm('La contraseña debe tener al menos 6 caracteres');return}
    var btn=this;btn.disabled=true;nm('Creando…',1);
    db2.doc('staff/'+em).set({rol:rol,creado:new Date().toISOString(),por:me}).then(function(){
-    var sec;try{sec=firebase.app('sec')}catch(e){sec=firebase.initializeApp(window.SIGMA_FB,'sec')}
+    var sec;try{sec=firebase.app('sec')}catch(e){sec=window.sigmaCheck(firebase.initializeApp(window.SIGMA_FB,'sec'))}
     return sec.auth().createUserWithEmailAndPassword(em,pw).then(function(c){return c.user.sendEmailVerification().catch(function(){})}).then(function(){return sec.auth().signOut()}).then(function(){return 'ok'}).catch(function(e){if(e&&e.code==='auth/email-already-in-use')return 'existia';return db2.doc('staff/'+em).delete().then(function(){throw e})})
    }).then(function(r){btn.disabled=false;nm(r==='existia'?'Esa cuenta ya existía. Para entrar, la persona debe verificar su correo (enlace enviado o «Olvidé mi contraseña»).':'Usuario creado. Entrégale su correo y la contraseña temporal. Debe abrir el correo de verificación que recibió antes de entrar.',1);document.getElementById('nem').value='';document.getElementById('npw').value='';load()}).catch(function(e){btn.disabled=false;var c=e&&e.code;nm(c==='auth/admin-restricted-operation'||c==='auth/operation-not-allowed'?'Firebase tiene bloqueados los registros: actívalos en Authentication → Settings → User actions':'Error: '+(c||(e&&e.message)));load()})
   }
@@ -1031,7 +1041,7 @@ var to=setTimeout(function(){status('Modo local: tiempo agotado '+(window.__auth
 try{
   window.__status=status;status('Conectando…');
   if(!window.firebase||!window.SIGMA_FB){status('⚠ Firebase no cargó (SDK bloqueado o sin internet)');throw 0}
-  firebase.initializeApp(window.SIGMA_FB);
+  window.sigmaCheck(firebase.initializeApp(window.SIGMA_FB));
   var started=false;
   if(window.__KIOSK){try{firebase.auth().setPersistence(firebase.auth.Auth.Persistence.LOCAL).catch(function(){})}catch(e){}
     firebase.auth().onAuthStateChanged(function(u2){if(started&&!u2){firebase.auth().signInAnonymously().then(function(){location.reload()}).catch(function(){})}})}
@@ -5389,7 +5399,7 @@ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
 <script>/* Las dos importaciones viven en Configuración de Administración */
 var _mvT=setInterval(function(){var c=document.getElementById('acfg');if(!c)return;var n=0;['cimx','impx'].forEach(function(id){var e=document.getElementById(id);if(!e)return;if(e.parentNode!==c)c.appendChild(e);n++});if(n===2)clearInterval(_mvT)},1000);</script>
 <script>/* Restablecer contraseña por correo */
-window.__claveAuth=function(){var a=firebase.apps.filter(function(x){return x.name==='clave'})[0]||firebase.initializeApp(window.SIGMA_FB,'clave'),au=a.auth();au.setPersistence(firebase.auth.Auth.Persistence.NONE);au.languageCode='es';return au};
+window.__claveAuth=function(){var a=firebase.apps.filter(function(x){return x.name==='clave'})[0]||window.sigmaCheck(firebase.initializeApp(window.SIGMA_FB,'clave')),au=a.auth();au.setPersistence(firebase.auth.Auth.Persistence.NONE);au.languageCode='es';return au};
 /* La clave del menú Tatuador usa una cuenta aparte (correo+sigmatatuador): no toca la de Personal autorizado */
 window.__mailTat=function(em){var p=String(em).split('@');return p[0].split('+')[0]+'+sigmatatuador@'+p[1]};
 window.__claveTat=function(em){var a=window.__mailTat(em),b=new Uint8Array(24);crypto.getRandomValues(b);
@@ -5775,6 +5785,7 @@ var timer=null;
 function val(f){try{return f()}catch(e){return null}}
 var F={pwd:function(){return val(function(){return admin===true})},apwd:function(){return val(function(){return !!art})},'tc-k':function(){return !!window.CTL}};
 function card(id){
+  if(id==='apwd'&&window.salaBloquea&&window.salaBloquea())return;
   var tat=id==='apwd',p=tat?(val(function(){return me()})||val(function(){return art})||{}):(window.CTL||{});
   var nom=p.alias||p.nombre||(tat?'Tatuador':'Administrador'),foto=p.foto;
   var d=document.createElement('div');d.className='sgid';d.setAttribute('role','status');
@@ -5803,7 +5814,7 @@ document.addEventListener('keydown',function(e){if(e.key==='Enter')watch()},true
 var MS=180000,S={};
 function clear(){S={}}
 document.addEventListener('click',function(e){
-  var t=e.target.closest&&e.target.closest('#goHome,#salir,#asalir,#ocan,[data-go]');if(!t||window.__KIOSK)return;
+  var t=e.target.closest&&e.target.closest('#goHome,#salir,#asalir,#ocan,[data-go]');if(!t||window.__KIOSK||localStorage.getItem('rem_sala'))return;
   if(t.id==='goHome'){
     var now=Date.now();
     try{if(art)S.art={v:art,exp:now+MS}}catch(x){}
@@ -5906,6 +5917,143 @@ function run(){q=0;
   });
 }
 new MutationObserver(function(){if(!q)q=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="v21">
+#metas{margin:12px 0;border:1px solid #26262b;border-radius:8px;background:#0e0e11;padding:16px}
+#metas h4{margin:0 0 6px;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#fff}
+#metas .g{margin-top:14px}#metas .g>div:first-child{display:flex;justify-content:space-between;gap:10px;font-size:13px;color:var(--mut)}#metas .g b{font-size:20px;color:#fff;font-variant-numeric:tabular-nums}
+#metas .bar{height:6px;border-radius:3px;background:#222228;margin-top:6px;overflow:hidden}#metas .bar i{display:block;height:100%;background:#e6007e;transition:width .5s}
+#metas input{width:100%;margin-top:6px}
+</style>
+<script id="v21js">
+(function(){
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function fila(d,titulo,valor,pc,nota){var g=el('div','g'),h=el('div');h.appendChild(el('span',null,titulo));h.appendChild(el('b',null,valor));g.appendChild(h);
+  if(pc!=null){var b=el('div','bar'),i=el('i');i.style.width=Math.min(100,pc)+'%';b.appendChild(i);g.appendChild(b)}
+  if(nota)g.appendChild(el('div','st',nota));d.appendChild(g);return g}
+function pintar(){
+  var D=document.getElementById('adash'),m=document.getElementById('dmes'),L=document.getElementById('libres');
+  if(!D||!m||!m.value||!L||document.getElementById('metas'))return;
+  try{
+    var N=spotNums(),uso=0,falta=0;
+    N.forEach(function(n){var sp='Spot '+n,o=spotOcc(n),g=false;try{g=!!guestAt(sp)}catch(e){}
+      var u=(g||o.full>=1)?1:Math.min(1,o.comp/2);uso+=u;
+      try{if(u===0)falta+=TAR.Full||0;else if(u<1)falta+=TAR.Compartido||0}catch(e){}});
+    var pc=Math.round(uso/N.length*100),ing=0;movs(m.value).forEach(function(x){if(x.tipo!=='egr')ing+=+x.monto||0});
+    var meta=+localStorage.getItem('metaEstudio')||0,d=el('div');d.id='metas';d.appendChild(el('h4',null,'Ocupación y meta'));
+    fila(d,'Ocupación actual del estudio',pc+' %',pc,(+uso.toFixed(1))+' de '+N.length+' spots ocupados');
+    if(falta)fila(d,'Arriendo sin captar al mes',clp(falta),null,'Estimado con la tarifa vigente, sin descuentos.');
+    var f=fila(d,'Meta de ingresos del mes',meta?Math.round(ing/meta*100)+' %':'Sin meta',meta?ing/meta*100:0,meta?clp(ing)+' de '+clp(meta)+(ing<meta?' · faltan '+clp(meta-ing):' · meta cumplida'):'Escribe tu meta mensual abajo.');
+    var inp=el('input');inp.type='number';inp.inputMode='numeric';inp.min=0;inp.placeholder='Meta mensual en pesos';inp.value=meta||'';inp.setAttribute('aria-label','Meta mensual de ingresos');
+    inp.onchange=function(){localStorage.setItem('metaEstudio',String(Math.max(0,+inp.value||0)));setTimeout(function(){if(d.parentNode)d.remove();pintar()},0)};f.appendChild(inp);
+    L.parentNode.insertBefore(d,L.nextSibling);
+  }catch(e){console.error(e)}
+}
+var q=0;new MutationObserver(function(){if(!q)q=setTimeout(function(){q=0;pintar()},150)}).observe(document.body,{childList:true,subtree:true});
+})();
+</script>
+<style id="v22">
+body.sala #home .hb.cli,body.sala #home .hb.adm,body.sala #home #bart{display:none!important}
+body.sala.sala-adm #home .hb.adm{display:flex!important}
+#salatag{display:none;text-align:center;font-weight:800;letter-spacing:.3em;text-transform:uppercase;color:#fff;border-top:2px solid #e6007e;border-bottom:2px solid #e6007e;padding:10px}
+body.sala #salatag{display:block}
+#salacfg{margin:12px 0;display:grid;gap:8px}
+</style>
+<script id="v22js">
+(function(){
+var IDLE=300000,last=Date.now(),taps=[];
+function sala(){return localStorage.getItem('rem_sala')||''}
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function aplicar(){var n=sala();document.body.classList.toggle('sala',!!n);if(!n)document.body.classList.remove('sala-adm');
+  var h=document.querySelector('#home .hbtns');if(!h)return;var t=document.getElementById('salatag');
+  if(!t){t=el('div');t.id='salatag';h.parentNode.insertBefore(t,h)}var x=n?'Sala '+n:'';if(t.textContent!==x)t.textContent=x}
+window.salaBloquea=function(){try{return !!(sala()&&art&&String(salaDe(art.alias))!==sala())}catch(e){return false}};
+function salir(msg){try{art=null}catch(e){}try{admin=false}catch(e){}window.CTL=null;try{irInicio(msg)}catch(e){irInicio()}}
+/* 5 toques en el logo muestran Administración (pide clave) */
+document.addEventListener('click',function(e){
+  if(!sala()||!e.target.closest('#home .logo'))return;var n=Date.now();taps=taps.filter(function(x){return n-x<3000});taps.push(n);
+  if(taps.length>=5){taps=[];document.body.classList.add('sala-adm');setTimeout(function(){document.body.classList.remove('sala-adm')},15000)}},true);
+['pointerdown','keydown','scroll'].forEach(function(ev){document.addEventListener(ev,function(){last=Date.now()},true)});
+setInterval(function(){
+  if(!sala())return;
+  if(window.salaBloquea()){var a=art.alias;salir();setTimeout(function(){alert(a+' no está asignado a la Sala '+sala()+'.')},50);return}
+  var dentro=false;try{dentro=!!art||admin===true}catch(e){}
+  if(dentro&&Date.now()-last>IDLE)salir();
+},250);
+/* Configuración desde Finanzas → Spots */
+function cfg(){
+  var R=document.getElementById('salares');if(!R||document.getElementById('salacfg'))return;
+  var d=el('div');d.id='salacfg';
+  function boton(txt,fn){var b=el('button','sm',txt),ok=false;b.type='button';b.onclick=function(){if(ok){fn();return}ok=true;b.textContent='Confirmar: '+txt;setTimeout(function(){ok=false;b.textContent=txt},4000)};d.appendChild(b)}
+  d.appendChild(el('b',null,sala()?'Este equipo es la tablet de la Sala '+sala():'Usar este equipo como tablet de sala'));
+  if(sala())boton('Desactivar modo sala',function(){localStorage.removeItem('rem_sala');aplicar();d.remove();cfg()});
+  else salaCfg().salas.forEach(function(n){boton('Tablet de Sala '+n,function(){localStorage.setItem('rem_sala',String(n));aplicar();salir()})});
+  R.appendChild(d);
+}
+var q=0;new MutationObserver(function(){if(!q)q=setTimeout(function(){q=0;cfg()},200)}).observe(document.body,{childList:true,subtree:true});
+aplicar();
+})();
+</script>
+<script id="v23js">
+/* Marca Sigma en todos los PDF: franja magenta, detalle en secciones y pie con página */
+(function(){
+var n=0;
+function marcar(J){
+  if(J.__sigma)return;J.__sigma=1;
+  try{
+    var total=J.internal.getNumberOfPages(),actual=J.internal.getCurrentPageInfo?J.internal.getCurrentPageInfo().pageNumber:total,
+      W=J.internal.pageSize.getWidth(),H=J.internal.pageSize.getHeight();
+    for(var i=1;i<=total;i++){
+      J.setPage(i);
+      J.setFillColor(230,0,126);J.rect(0,0,W,1.6,'F');
+      J.setDrawColor(230,0,126);J.setLineWidth(0.4);J.line(15,H-8.5,W-15,H-8.5);
+      J.setFont('helvetica','bold');J.setFontSize(7.5);J.setTextColor(20,20,20);J.text('SIGMA TATTOO STUDIO',15,H-4.5);
+      J.setFont('helvetica','normal');J.setTextColor(120,120,120);J.text('Página '+i+' de '+total,W-15,H-4.5,{align:'right'});
+    }
+    J.setPage(actual);J.setTextColor(0,0,0);J.setDrawColor(0,0,0);J.setLineWidth(0.2);
+  }catch(e){console.error(e)}
+}
+function instalar(){
+  var M=window.jspdf;if(!M||!M.jsPDF){if(++n<60)setTimeout(instalar,500);return}
+  if(M.__sigma)return;var O=M.jsPDF;
+  function P(){
+    var J=new (Function.prototype.bind.apply(O,[null].concat([].slice.call(arguments))))();
+    var rect=J.rect,out=J.output,save=J.save;
+    /* barras de sección (180 × 7,5 mm): negro con acento magenta */
+    J.rect=function(x,y,w,h,st){if(st==='F'&&w===180&&h===7.5){J.setFillColor(15,15,17);rect.call(J,x,y,w,h,st);J.setFillColor(230,0,126);rect.call(J,x,y,1.6,h,'F');return J}return rect.apply(J,arguments)};
+    J.output=function(){marcar(J);return out.apply(J,arguments)};
+    J.save=function(){marcar(J);return save.apply(J,arguments)};
+    return J;
+  }
+  for(var k in O)P[k]=O[k];
+  var N={};for(var q in M)N[q]=M[q];N.jsPDF=P;N.__sigma=1;window.jspdf=N;
+}
+instalar();
+})();
+</script>
+<style id="v24">
+#app .vacio:not(#_){display:block;margin:10px 0;padding:22px 16px;text-align:center;border:1px dashed #33333a;border-radius:10px;background:rgba(17,17,20,.6);color:#b9b9c0;font-size:14px;line-height:1.5}
+#app .vacio::before{content:"";display:block;width:34px;height:2px;margin:0 auto 12px;background:#e6007e}
+.li{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.22em;margin-right:.45em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+</style>
+<script id="v24js">
+(function(){
+var I={'📋':'M9 4h6v3H9zM9 5H6v15h12V5h-3M9 12h6M9 16h4','💲':'M12 3v18M16 7H10a2.5 2.5 0 000 5h4a2.5 2.5 0 010 5H8','💰':'M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5','🎂':'M4 20h16v-8H4zM4 15h16M12 12V8M12 4v1','📄':'M7 3h7l4 4v14H7zM14 3v5h4','📅':'M4 6h16v14H4zM4 10h16M8 3v5M16 3v5','🔔':'M6 16V11a6 6 0 0112 0v5l2 2H4zM10 21h4','✏':'M4 20l4-1L20 7l-3-3L5 16z','🗑':'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'};
+var RX=/(📋|💲|💰|🎂|📄|📅|🔔|✏|🗑)\uFE0F?\s*/;
+var VACIO=/^\s*(Sin |Aún no |No hay |Todavía no |Ningún |Ninguna )/;
+var SOLO='button,h2,h3,h4,summary,label,.hint,.mv>div>b';
+function icono(d){var S='http://www.w3.org/2000/svg',v=document.createElementNS(S,'svg'),p=document.createElementNS(S,'path');v.setAttribute('viewBox','0 0 24 24');v.setAttribute('class','li');v.setAttribute('aria-hidden','true');p.setAttribute('d',d);v.appendChild(p);return v}
+var q=0;
+function run(){q=0;var A=document.getElementById('app');if(!A)return;
+  /* solo rótulos de la app: no toca textos escritos por personas (notas, biografías) */
+  [].forEach.call(A.querySelectorAll(SOLO),function(e){
+    [].slice.call(e.childNodes).forEach(function(t){
+      if(t.nodeType!==3)return;var m=RX.exec(t.data);if(!m)return;
+      var resto=t.splitText(m.index);resto.data=resto.data.slice(m[0].length);e.insertBefore(icono(I[m[1]]),resto)})});
+  [].forEach.call(A.querySelectorAll('.hint,.st'),function(e){e.classList.toggle('vacio',!e.firstElementChild&&VACIO.test(e.textContent)&&e.textContent.length<140&&!e.closest('.mv,#metas,#libres,.tat .tat'))});
+}
+new MutationObserver(function(){if(!q)q=setTimeout(run,90)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
 </body>
