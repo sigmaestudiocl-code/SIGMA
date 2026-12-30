@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.13">
+<meta name="app-build" content="2026-12-30.5">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -914,7 +914,7 @@ header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-wid
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 G</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 H</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -2149,7 +2149,7 @@ function matchTxt(c){
   var n=norm(c.nombre),m=AGL().filter(function(e){return e.owner===c.artista&&!e.cli&&norm(e.titulo).split(/\s+/).some(function(w){return w.length>2&&n.indexOf(w)>-1})})[0];
   return m?'':'';
 }
-function rvBtn(e){return `<div style='margin:6px 0'><button type='button' class='sm' data-rvp='${e.id}'>📄 Comprobante de reserva (PDF)</button></div>`}
+function rvBtn(e){return `<div style='margin:6px 0'><button type='button' class='sm' data-rvp='${e.id}'>📄 Comprobante de reserva (PDF)</button> <button type='button' class='sm' data-rvs='${e.id}'>📲 Enviar al chat del cliente</button></div>`}
 function xtra(e,mn,mode){
   if(e.owner==='ADMIN')return e.tipo==='tat'?rvBtn(e):'';
   var h=rvBtn(e);if(e.contacto&&mn)h+='<div style="margin:6px 0"><button type="button" class="main" data-ctc="'+e.id+'" style="padding:8px 12px'+(e.ctAt?';opacity:.5':'')+'"'+(e.ctAt?' disabled':'')+'>'+(e.ctAt?'✓ Mensaje enviado':'📲 Contactar cliente')+'</button><div class="st">Contacto: '+esc(e.contacto)+(e.ctAt?' · contactado '+fmtF(e.ctAt):'')+'</div></div>';
@@ -3437,9 +3437,10 @@ function rvPdf(e){
   d=new Date(e.fecha+'T00:00:00').toLocaleDateString('es-CL',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
   function KV(k,v){v=(v===undefined||v===null||v==='')?'-':String(v);var ls=J.splitTextToSize(v,120);J.setFontSize(10);J.setFont('helvetica','bold');J.text(k,18,y);J.setFont('helvetica','normal');J.text(ls,75,y);y+=ls.length*5+1.5}
   function SEC(t){y+=4;J.setFillColor(35,35,35);J.rect(15,y-5,180,7.5,'F');J.setTextColor(255,255,255);J.setFontSize(10);J.setFont('helvetica','bold');J.text(t.toUpperCase(),18,y);J.setTextColor(0,0,0);y+=8}
+  J.setFillColor(9,9,11);J.rect(0,0,210,34,'F');var lg=window.__sigmaPng;if(lg)J.addImage(lg.d,'PNG',174,6,22*Math.min(1,lg.r),22*Math.min(1,1/lg.r));J.setTextColor(255,255,255);
   J.setFontSize(18);J.setFont('helvetica','bold');J.text('SIGMA TATTOO STUDIO',18,y);y+=8;
   J.setFontSize(13);J.text('Comprobante de reserva de sesión',18,y);y+=7;
-  J.setFontSize(10);J.setFont('helvetica','normal');J.text('Folio: '+fol+'   ·   Emitido: '+new Date().toLocaleDateString('es-CL'),18,y);y+=2;
+  J.setFontSize(10);J.setFont('helvetica','normal');J.text('Folio: '+fol+'   ·   Emitido: '+new Date().toLocaleDateString('es-CL'),18,y);J.setTextColor(0,0,0);y=42;
   SEC('Cliente');KV('Nombre',cl);KV('Documento',e.doc||e.cli||(r&&r.documento));KV('Contacto',e.contacto||(r&&(r.telefono||r.correo)));
   SEC('Sesión');KV('Fecha',d);KV('Horario',e.ini+' a '+e.fin);KV('Diseño / descripción',e.titulo);
   KV('Tatuaje',[e.estilo,e.tam?e.tam+' cm':'',e.color,e.zona].filter(Boolean).join(' · '));
@@ -3451,10 +3452,20 @@ function rvPdf(e){
   if(rs&&e.resF)KV('Fecha de la reserva',fCL(e.resF));
   KV('Saldo a pagar',tot?clp(Math.max(0,tot-rs)):'-');
   y+=6;J.setFontSize(9);J.setFont('helvetica','normal');
-  J.splitTextToSize('La reserva asegura el horario de la sesión. Para reagendar, avisa con anticipación al tatuador. Este comprobante acredita el registro de la sesión en la agenda.',176).forEach(function(l){J.text(l,18,y);y+=4.5});
+  J.splitTextToSize('La reserva asegura el horario de la sesión. CONDICIONES DE REAGENDAMIENTO: para reagendar debes avisar con un mínimo de 72 horas de anticipación a tu sesión. Si avisas fuera de ese plazo, se pierde el abono. Este comprobante acredita el registro de la sesión en la agenda.',176).forEach(function(l){J.text(l,18,y);y+=4.5});
   var ct=[est.contacto,est.email,est.ig].filter(Boolean).join('  |  ');if(ct)J.text(ct,18,y+4);
   return J.output('blob')
 }
+document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rvs]');if(!b)return;
+  var e=AGL().filter(function(x){return String(x.id)===b.dataset.rvs})[0];if(!e)return;
+  if(!window.jspdf){toastUp('No se pudo cargar el generador de PDF');return}
+  var r=e.cli?cliRec(e.cli):null,c=String(e.contacto||(r&&r.telefono)||'').trim(),dg=c.replace(/[\s\-().+]/g,''),nf='reserva-sigma-'+e.fecha+'.pdf',
+  m='Hola '+fn((r&&r.nombre)||e.titulo)+'! Te envío el comprobante de tu reserva en Sigma Tattoo Studio: '+fCL(e.fecha)+' a las '+e.ini+'. Para reagendar avisa con un mínimo de 72 horas de anticipación, o se pierde el abono.';
+  function chat(){return cDl(rvPdf(e),nf).then(function(){try{navigator.clipboard.writeText(m)}catch(x){}
+    if(/^\d{8,15}$/.test(dg)){if(dg.length===9&&dg[0]==='9')dg='56'+dg;else if(dg.length===8)dg='569'+dg;window.open('https://wa.me/'+dg+'?text='+encodeURIComponent(m),'_blank')}
+    toastUp('PDF descargado: adjúntalo en el chat del cliente')})}
+  try{var f=new File([rvPdf(e)],nf,{type:'application/pdf'});
+    if(navigator.canShare&&navigator.canShare({files:[f]}))navigator.share({files:[f],text:m}).catch(function(x){if(x.name!=='AbortError')chat()});else chat()}catch(x){toastUp('No se pudo generar el PDF')}});
 document.addEventListener('click',function(ev){var b=ev.target.closest&&ev.target.closest('[data-rvp]');if(!b)return;
   var e=AGL().filter(function(x){return String(x.id)===b.dataset.rvp})[0];if(!e)return;
   if(!window.jspdf){toastUp('No se pudo cargar el generador de PDF');return}
@@ -5744,10 +5755,11 @@ table{max-width:100%}
 <script id="v11js">
 (function(){
 var SRC='data:image/png;base64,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';
+var LI=new Image();LI.onload=function(){var c=document.createElement('canvas');c.width=LI.width;c.height=LI.height;c.getContext('2d').drawImage(LI,0,0);window.__sigmaPng={d:c.toDataURL('image/png'),r:LI.width/LI.height}};LI.src=SRC;
 function make(boot){var d=document.createElement('div');d.className='sgl'+(boot?' boot':'');d.setAttribute('role','status');d.setAttribute('aria-label','Cargando');
   d.innerHTML='<div><svg viewBox="0 0 100 100"><defs><linearGradient id="sglg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6007e"/><stop offset="1" stop-color="#00d4ff"/></linearGradient></defs><circle class="bgc" cx="50" cy="50" r="46"/><circle class="pc" cx="50" cy="50" r="46" pathLength="100"/></svg><img alt="" src="'+SRC+'"></div>';
   document.body.appendChild(d);return d}
-function end(d){d.classList.add('fin');setTimeout(function(){d.remove()},380)}
+function end(d){var bt=d.classList.contains('boot');d.classList.add('fin');if(bt){var l=document.querySelector('#home .logo');if(l){l.classList.add('sgin');setTimeout(function(){l.classList.remove('sgin')},1000)}}setTimeout(function(){d.remove()},bt?850:380)}
 var boot=make(true);setTimeout(function(){end(boot);boot=null},3000);
 /* Aparece mientras haya un aviso visible de carga (texto que termina en …) */
 var RX=/^\s*(Cargando|Publicando|Subiendo|Generando|Importando|Leyendo|Enviando|Procesando|Conectando|Verificando|Guardando|Sincronizando)\b[^\n]{0,80}(…|\.\.\.)\s*$/i;
@@ -6056,5 +6068,37 @@ function run(){q=0;var A=document.getElementById('app');if(!A)return;
 new MutationObserver(function(){if(!q)q=setTimeout(run,90)}).observe(document.body,{childList:true,subtree:true,characterData:true});
 })();
 </script>
+<style id="v25">
+/* Tatuador con la misma visual de Administración */
+body[data-role=art]:not(#_):not(#__){--pr:#e6007e!important;--on:#fff!important;--card:rgba(17,17,20,.72)!important;--bd:rgba(255,255,255,.08)!important;background:linear-gradient(rgba(9,9,11,.84),rgba(9,9,11,.95)),var(--olimpo) center/cover fixed #09090b!important}
+body[data-role=art]::before,body[data-role=art]::after{--abg:none}
+#home .hb.art,.hb.art{--c:#e6007e!important;--t:#fff!important}
+#app #apanel .tabs button:not(#_):not(#__):not(#___){min-height:58px!important;padding:10px 12px!important;border-radius:6px!important;border:1px solid #26262b!important;background:#111114!important;color:#d9d9de!important;box-shadow:none!important;font-size:12px!important;font-weight:700!important;letter-spacing:.09em;text-transform:uppercase;opacity:1!important}
+#app #apanel .tabs button.on:not(#_):not(#__):not(#___){background:#17171b!important;border-color:#3a3a41!important;color:#fff!important;box-shadow:inset 3px 0 0 #e6007e!important}
+#app #apanel .tabs button[style*="255, 77, 79"]:not(#_):not(#__):not(#___){background:#ff4d4f!important;color:#fff!important}
+#app #apanel #bt-ag:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 6h16v14H4zM4 10h16M8 3v5M16 3v5'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-cit:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3a9 9 0 100 18 9 9 0 000-18zM12 7v5l3 2'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-cli:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6v3H9zM9 5H6v15h12V5h-3M9 13l2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4h6v3H9zM9 5H6v15h12V5h-3M9 13l2 2 4-4'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-arc:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-8 12-8 12 0M16 6a3 3 0 010 5M17 14c3 0 4 3 4 6'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 11a3 3 0 100-6 3 3 0 000 6zM3 20c0-8 12-8 12 0M16 6a3 3 0 010 5M17 14c3 0 4 3 4 6'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-spot:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11zM12 8v4M10 10h4'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 21s7-6 7-11a7 7 0 00-14 0c0 5 7 11 7 11zM12 8v4M10 10h4'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-cta:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 7h18v11H3zM12 10a2.5 2.5 0 100 5 2.5 2.5 0 000-5'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-cot:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 5h16v11H9l-5 4z'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-tie:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16l-1 12H5zM9 8a3 3 0 016 0'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16l-1 12H5zM9 8a3 3 0 016 0'/%3E%3C/svg%3E") center/contain no-repeat}
+#app #apanel #bt-kit:not(#_):not(#__):not(#___)::before{content:""!important;display:block!important;position:static!important;width:22px;height:22px;margin:0 auto 6px;background:currentColor!important;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V5h6v3M4 13h16'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 8h16v11H4zM9 8V5h6v3M4 13h16'/%3E%3C/svg%3E") center/contain no-repeat}
+/* Inicio: solo el logo grande, palpitando */
+.sgl.boot{background:#09090b!important;-webkit-backdrop-filter:none;backdrop-filter:none}
+.sgl.boot{background:#000!important;overflow:hidden}
+.sgl.boot>div{width:160px;height:160px;background:none;box-shadow:none}
+.sgl.boot svg{display:none}
+.sgl.boot img{width:160px;height:auto;max-height:160px;object-fit:contain;animation:sgbeat2 1.2s ease-in-out infinite}
+@keyframes sgbeat2{0%,45%,100%{transform:scale(1)}12%{transform:scale(1.18)}22%{transform:scale(1.02)}32%{transform:scale(1.12)}}
+#home .logo:not(#_){animation:none!important}
+.sgl.boot{transition:opacity .6s ease .2s}
+.sgl.boot.fin img{animation:sgout .7s ease-in forwards}
+@keyframes sgout{to{transform:scale(3.2);filter:blur(16px);opacity:0}}
+#home .logo.sgin:not(#_){animation:sgin .9s ease-out both!important}
+@keyframes sgin{from{transform:scale(1.6);filter:blur(18px);opacity:0}}
+@keyframes sgpulse{0%,100%{transform:scale(1);filter:drop-shadow(0 0 4px rgba(230,0,126,.3))}30%{transform:scale(1.06);filter:drop-shadow(0 0 22px #e6007e)}65%{transform:scale(1.03);filter:drop-shadow(0 0 22px #00d4ff)}}
+</style>
 </body>
 </html>
