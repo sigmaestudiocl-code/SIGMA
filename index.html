@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-29.7">
+<meta name="app-build" content="2026-12-29.8">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -5858,6 +5858,54 @@ function libres(){var D=document.getElementById('adash'),m=document.getElementBy
   var ref=m;while(ref.parentNode!==D&&ref.parentNode)ref=ref.parentNode;D.insertBefore(d,ref.nextSibling)}catch(e){}}
 var q=0;new MutationObserver(function(){if(q)return;q=setTimeout(function(){q=0;pintar();rotulos();libres()},80)}).observe(document.body,{childList:true,subtree:true});
 window.salaDe=function(a){var t=T().filter(function(x){return x.alias===a})[0],x=t&&/^Spot (\d+)$/.exec(t.spot||'');return x?(salaCfg().spots[x[1]]||''):''};
+})();
+</script>
+<style id="v20">
+/* Un solo estilo: negro, blanco y magenta */
+body:not(#_):not(#__),body[data-role]:not(#_):not(#__){--pr:#e6007e;--on:#fff;--cal:#e6007e}
+#app #ahdr+.tabs button,#app .tabs button{--tc:#e6007e!important}
+#home .hb:not(#_),#home #bart:not(#_){--c:#e6007e!important;--t:#fff!important;border-radius:10px!important;border:1px solid rgba(255,255,255,.14)!important;background:rgba(14,14,17,.82)!important;box-shadow:none!important}
+#home .hb.cli:not(#_){background:#e6007e!important;border-color:#e6007e!important}
+#home .hb::before,#home #bart::before{border-radius:8px!important;background:#e6007e!important}
+#home .hb.cli::before{background:#fff!important}
+#home .hb::after,#home #bart::after{background:#fff!important}
+#vit .pn button.on:not(#_),#vit .pf:has(.bio)>button:not(#_){clip-path:none;border-radius:8px;background:#e6007e;box-shadow:none}
+#vit #vs .pn .av{box-shadow:0 0 0 2px #e6007e}
+#vit #vs .pn .nm,#vit .pf:has(.bio)>h2{text-shadow:0 4px 20px #000;color:#fff}
+#vit .pf>.es span:not(#_){border-color:rgba(255,255,255,.2);background:transparent;color:#fff;border-radius:4px}
+#vit .pf>.bio::before{color:#e6007e}
+#vit .pf:has(.bio)>.mk.cov{border-color:#2a2a30;box-shadow:none;border-radius:12px}
+.v5bar i:not(#_){background:#e6007e}#vit .v5r button.sel:not(#_){border-color:#e6007e;box-shadow:none}
+/* Tarjetas de cita */
+#app .mv:has(.st):not(#_){display:flex;flex-direction:column;align-items:stretch;gap:12px;margin:10px 0;padding:14px!important;border:1px solid #26262b;border-left-width:3px!important;border-radius:10px;background:#0f0f12}
+#app .mv>div>b:first-child{font-size:20px;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#app .mv .st{font-size:13px;line-height:1.55;margin-top:6px}
+#app .mv .mny{display:grid;grid-template-columns:1fr 1fr;gap:1px;margin-top:10px;background:#26262b;border:1px solid #26262b;border-radius:8px;overflow:hidden}
+.mny>div{background:#141418;padding:9px 12px}.mny span{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:#8a8a92}
+.mny b{font-size:16px;color:#fff;font-variant-numeric:tabular-nums}.mny>div.sal b{color:#e6007e}
+#app .mv button:not(.cnav):not([data-age]):not([data-agx]){display:block;width:100%;margin:8px 0 0!important}
+</style>
+<script id="v20js">
+(function(){
+var q=0,RX=/^(Reserva|Pendiente|Recibido|Saldo) (-?\$\s?[\d.]+)$/;
+function run(){q=0;
+  [].forEach.call(document.querySelectorAll('#app .mv'),function(c){
+    var w=document.createTreeWalker(c,NodeFilter.SHOW_TEXT),t;
+    while((t=w.nextNode())){var v=t.data.replace(/(👤|📋|💲|💬|📱)\s?/g,'');if(v!==t.data)t.data=v}
+    [].forEach.call(c.querySelectorAll('.st'),function(st){
+      if(st.dataset.m||st.firstElementChild)return;
+      var P=st.textContent.split(' · '),M=[],O=[];P.forEach(function(x){var m=RX.exec(x.trim());if(m)M.push(m);else O.push(x)});
+      if(M.length<2)return;st.dataset.m=1;st.textContent='';
+      var g=document.createElement('div');g.className='mny';
+      M.forEach(function(m){var d=document.createElement('div'),a=document.createElement('span'),b=document.createElement('b');if(m[1]==='Saldo')d.className='sal';a.textContent=m[1];b.textContent=m[2];d.appendChild(a);d.appendChild(b);g.appendChild(d)});
+      if(M.length%2)g.lastChild.style.gridColumn='1/-1';
+      st.appendChild(g);
+      /* El estado del consentimiento ya aparece en su etiqueta */
+      var r=O.filter(function(x){return !/consentimiento|FOLIO|ficha/i.test(x)});if(r.length){var n=document.createElement('div');n.textContent=r.join(' · ');st.appendChild(n)}
+    });
+  });
+}
+new MutationObserver(function(){if(!q)q=setTimeout(run,60)}).observe(document.body,{childList:true,subtree:true});
 })();
 </script>
 </body>
