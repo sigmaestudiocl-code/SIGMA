@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-30.9">
+<meta name="app-build" content="2026-12-30.11">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -376,7 +376,7 @@ SB.staff=function(db){
   function pubCitas(){
     try{
       var hy=hoy(),best={};
-      jget('agenda','[]').forEach(function(e){if(!e||e.owner==='ADMIN'||!e.doc||!e.fecha||e.fecha<hy||e.__r||(window.__cubierta&&window.__cubierta(e)))return;var b=best[e.doc],ini=String(e.ini||'');if(!b||e.fecha<b.f||(e.fecha===b.f&&ini<b.i))best[e.doc]={f:String(e.fecha),o:String(e.owner),i:ini}});
+      jget('agenda','[]').forEach(function(e){if(!e||e.owner==='ADMIN'||!e.doc||!e.fecha||e.fecha<hy||e.__r||(window.__cubierta&&window.__cubierta(e))||(window.guestFuera&&window.guestFuera(e.owner,e.fecha)))return;var b=best[e.doc],ini=String(e.ini||'');if(!b||e.fecha<b.f||(e.fecha===b.f&&ini<b.i))best[e.doc]={f:String(e.fecha),o:String(e.owner),i:ini}});
       var want={};
       Promise.all(Object.keys(best).map(function(k){return sha('sigma-cita|'+k).then(function(h){want[h]=1;return db.doc('citas/'+h).set(best[k])})})).then(function(){
         return db.collection('citas').get().then(function(s){s.docs.forEach(function(d){if(!want[d.id])d.ref.delete()})});
@@ -914,7 +914,7 @@ header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-wid
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 I</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 J</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -958,8 +958,9 @@ header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-wid
 <div><label for="tcon">Tipo de contrato</label><select id="tcon"><option value="">Seleccionar…</option><option>Full</option><option>Compartido</option><option>Guest</option></select><div class="err" id="e-tcon"></div></div>
 </div>
 <div class="tat"><label class="chk s"><input type="checkbox" id="timp"><span>Asignar impresora térmica (solo si es necesaria)</span></label><div id="timpb" class="hide"><label for="timm">Impresora disponible (desde Activos)</label><select id="timm"></select><div class="err" id="e-timm"></div><div class="hint">Compartido: la impresora es para ambos tatuadores del spot. Full: es para el spot. Cada tatuador confirma la recepción conforme en su app.</div></div></div>
-<div id="tgbox" class="tat hide"><b>Condiciones Guest</b><div class="hint">Mínimo $25.000 por día · 5 días $100.000 · 10 días $180.000 · 15 días $250.000. Luego puede incorporarse solo como Compartido o Full.</div>
-<label for="tgp">Plan</label><select id="tgp"><option value="dia">Por día ($25.000 c/u)</option><option value="5">5 días · $100.000</option><option value="10">10 días · $180.000</option><option value="15">15 días · $250.000</option></select>
+<div id="tgbox" class="tat hide"><b>Condiciones Guest</b><div class="hint">$20.000 por día · 5 días $80.000 · 10 días $160.000 · 15 días $250.000. Luego puede incorporarse solo como Compartido o Full.</div>
+<label for="tgp">Plan</label><select id="tgp"><option value="dia">Por día ($20.000 c/u)</option><option value="5">5 días · $80.000</option><option value="10">10 días · $160.000</option><option value="15">15 días · $250.000</option><option value="otro">Otro (valor manual)</option></select>
+<div id="tgmw" class="hide"><label for="tgm">Valor total ($)</label><input id="tgm" type="number" min="0" inputmode="numeric"></div>
 <div id="tgnw"><label for="tgn">Cantidad de días</label><input id="tgn" type="number" min="1" max="30" value="1" inputmode="numeric"></div>
 <label for="tgd">Fecha de inicio</label><input id="tgd" type="date"><div class="err" id="e-tgd"></div><div class="st" id="tgtot"></div></div>
 <button class="main" type="submit">Crear tatuador</button>
@@ -1303,6 +1304,7 @@ $('alg').addEventListener('submit',function(ev){
   ev.preventDefault();
   var u=$('ausr').value.trim(),p=$('apwd').value,t=getT().filter(function(x){return norm(x.alias)===norm(u)})[0],m='Usuario o clave incorrectos';
   if(!t||!t.hash||!window.crypto||!crypto.subtle){$('e-alg').textContent=m;return}
+  var ge=guestFuera(t.alias,hoyF());if(ge){$('e-alg').textContent=ge;return}
   var ent=function(){art=t;$('e-alg').textContent='';$('apwd').value='';vistaArt()};
   sha(norm(u)+':'+p).then(function(h){if(t.tmp&&h===t.tmp.h){if(Date.now()>t.tmp.exp){$('e-alg').textContent='La clave provisoria venció: solicita otra';return}$('e-alg').textContent='';$('apwd').value='';return window.__nuevaClave(t.alias,h)}if(h===t.hash&&!(t.tmp&&t.tmp.h===h))return ent();var c=String(t.correo||t.email||'').trim().toLowerCase();if(!c||p.length<6){$('e-alg').textContent=m;return}
     var au=window.__claveAuth();au.signInWithEmailAndPassword(window.__mailTat(c),p).then(function(r){var okv=r.user.emailVerified;au.signOut();if(!okv){$('e-alg').textContent=m;return}var T=getT();T.forEach(function(x){if(x.alias===t.alias)x.hash=h});setT(T);t.hash=h;ent()}).catch(function(){$('e-alg').textContent=m})});
@@ -2411,7 +2413,7 @@ function normDoc(s){
 }
 function docKey(){return $('ext').checked?$('ndoc').value.replace(/[^0-9a-zA-Z]/g,'').toUpperCase():(rutOk($('rut').value)?cleanRut($('rut').value):'')}
 function firmadosHoy(k){var h=hoyF(),o={};['clientes','archivo','consLog'].forEach(function(q){try{JSON.parse(localStorage.getItem(q)||'[]').forEach(function(x){var c=x&&x.consentimiento;if(c&&kb(x)===k&&window.__dayOf(c.fecha)===h)o[c.fecha]=String(c.cita||'')})}catch(e){}});return Object.keys(o).map(function(f){return o[f]})}
-function citasLibresHoy(k){var A=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k&&e.fecha===hoyF()&&!bloqueada(e.owner)}).sort(function(a,b){return a.ini<b.ini?-1:1}),sueltos=0;
+function citasLibresHoy(k){var A=AGL().filter(function(e){return e.owner!=='ADMIN'&&e.doc===k&&e.fecha===hoyF()&&!bloqueada(e.owner)&&!guestFuera(e.owner,e.fecha)}).sort(function(a,b){return a.ini<b.ini?-1:1}),sueltos=0;
   firmadosHoy(k).forEach(function(c){var p=c.split(';'),i=-1;A.some(function(e,n){if(c&&(String(e.id)===p[0]||e.owner+'|'+e.ini===p[1])){i=n;return true}});if(i>-1)A.splice(i,1);else if(!c)sueltos++});
   return A.slice(sueltos)}
 window.__cubierta=function(e){return e.fecha===hoyF()&&!citasLibresHoy(e.doc).some(function(x){return x.id===e.id})};
@@ -2703,7 +2705,7 @@ function scanEye(){[].forEach.call(document.querySelectorAll('input[type=passwor
 scanEye();new MutationObserver(scanEye).observe(document.body,{childList:true,subtree:true});
 
 // ---- Spots, kits y contabilidad ----
-var TAR={Full:250000,Compartido:150000,Guest:25000};
+var TAR={Full:250000,Compartido:150000,Guest:20000};
 var KIT={Full:[['Pack toalla nova',1],['Cajas de guantes',2,1],['Bolsa de basura',1],['Papel hectográfico',5]],Compartido:[['Pack toalla nova',1],['Caja de guantes',1,1],['Bolsa de basura',1],['Papel hectográfico',5]]};
 function ld(k,d){if(PEND.hasOwnProperty(k))return JSON.parse(JSON.stringify(PEND[k]));try{return JSON.parse(localStorage.getItem(k)||d)}catch(e){return JSON.parse(d)}}
 function sd(k,v){if(STG){PEND[k]=JSON.parse(JSON.stringify(v));return true}if(PEND.hasOwnProperty(k))delete PEND[k];try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}
@@ -2794,7 +2796,7 @@ function rsvRender(){
     el.innerHTML='<button type="button" class="main" id="rvnew" style="padding:10px">+ Reservar spot</button><div id="rvf" class="tat hide"><b>Reserva de spot · artista nuevo</b><div class="hint">Garantía única por su incorporación: $30.000. Cuando se le asigne usuario deberá pagar el spot completo (la garantía no se descuenta).</div>'+
     '<label for="rv-rut">RUT del artista</label><input id="rv-rut" placeholder="12.345.678-5" maxlength="12" autocomplete="off"><label for="rv-nom">Nombre completo</label><input id="rv-nom" autocomplete="off">'+
     '<div class="row"><div><label for="rv-spot">Spot</label><select id="rv-spot"><option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option>Spot '+n+'</option>'}).join('')+'</select></div><div><label for="rv-con">Contrato</label><select id="rv-con"><option value="">Seleccionar…</option><option>Full</option><option>Compartido</option><option>Guest</option></select></div></div>'+
-    '<div id="rv-gbox" class="tat hide"><b>Guest · pago único</b><div class="hint">El guest paga una sola vez su estadía (sin garantía) y reserva un cupo: las vacaciones de un artista Full o un lugar libre en un spot compartido.</div><label for="rv-gc">Cupo disponible</label><select id="rv-gc"></select><label for="rv-gp">Plan</label><select id="rv-gp"><option value="dia">Por día ($25.000 c/u)</option><option value="5">5 días · $100.000</option><option value="10">10 días · $180.000</option><option value="15">15 días · $250.000</option></select><div id="rv-gnw"><label for="rv-gn">Cantidad de días</label><input id="rv-gn" type="number" min="1" max="30" value="1" inputmode="numeric"></div><label for="rv-gd">Fecha de inicio</label><input type="date" id="rv-gd"></div>'+
+    '<div id="rv-gbox" class="tat hide"><b>Guest · pago único</b><div class="hint">El guest paga una sola vez su estadía (sin garantía) y reserva un cupo: las vacaciones de un artista Full o un lugar libre en un spot compartido.</div><label for="rv-gc">Cupo disponible</label><select id="rv-gc"></select><label for="rv-gp">Plan</label><select id="rv-gp"><option value="dia">Por día ($20.000 c/u)</option><option value="5">5 días · $80.000</option><option value="10">10 días · $160.000</option><option value="15">15 días · $250.000</option><option value="otro">Otro (valor manual)</option></select><div id="rv-gmw" class="hide"><label for="rv-gm">Valor total ($)</label><input id="rv-gm" type="number" min="0" inputmode="numeric"></div><div id="rv-gnw"><label for="rv-gn">Cantidad de días</label><input id="rv-gn" type="number" min="1" max="30" value="1" inputmode="numeric"></div><label for="rv-gd">Fecha de inicio</label><input type="date" id="rv-gd"></div>'+
     '<div class="row"><div><label for="rv-fec">Fecha de pago</label><input type="date" id="rv-fec"></div><div><label for="rv-med">Medio de pago</label><select id="rv-med"><option>Transferencia</option><option>Efectivo</option></select></div></div>'+
     '<div id="rv-garw"><label for="rv-gar">Monto de garantía</label><select id="rv-gar"><option value="30000">$30.000</option></select></div><div class="st" id="rv-gl">Garantía a cobrar: <b>'+clp(garSel())+'</b></div><div class="err" id="rv-err"></div><button type="button" class="main" id="rv-ok" style="padding:10px">Registrar reserva y garantía</button></div><div id="rsvl"></div>';
     el.addEventListener('click',rsvClick);['change','input'].forEach(function(ev){el.addEventListener(ev,function(e){if(/^rv-(con|g)/.test(e.target.id))gUpd()})});
@@ -2808,7 +2810,7 @@ function gCupos(){
   for(var n=1;n<=window.spotNums().length;n++){var oc=spotOcc(n);if(!oc.lleno)o.push({tipo:'comp',spot:'Spot '+n,desde:hs,hasta:'',libres:2-oc.comp,txt:'Spot '+n+' · cupo compartido disponible ('+oc.comp+'/2 ocupado)'})}
   return o}
 function gSel(){return _gC[+$('rv-gc').value]||null}
-function gRead(){return{plan:$('rv-gp').value,dias:+$('rv-gn').value||1,desde:$('rv-gd').value}}
+function gRead(){return{plan:$('rv-gp').value,dias:+$('rv-gn').value||1,desde:$('rv-gd').value,monto:+$('rv-gm').value||0}}
 function gSolap(c,g){var h=guestHasta(g),n=0;rsvL().forEach(function(r){if(r.estado==='activa'&&r.contrato==='Guest'&&r.spot===c.spot&&r.guest&&r.guest.desde<=h&&guestHasta(r.guest)>=g.desde)n++});getT().forEach(function(t){if(t.contrato==='Guest'&&t.spot===c.spot&&t.guest&&t.guest.desde<=h&&guestHasta(t.guest)>=g.desde)n++});return n}
 function gErr(g,c){
   if(!g.desde)return 'Indica la fecha de inicio';
@@ -2826,9 +2828,9 @@ function gUpd(){
   sel.innerHTML=_gC.length?_gC.map(function(c,i){return '<option value="'+i+'">'+esc(c.txt)+'</option>'}).join(''):'<option value="">Sin cupos disponibles</option>';
   if(prev!==''&&_gC[+prev])sel.value=prev;
   var c=gSel();$('rv-spot').value=c?c.spot:'';
-  var g=gRead();$('rv-gnw').classList.toggle('hide',g.plan!=='dia');
+  var g=gRead();$('rv-gnw').classList.toggle('hide',!/dia|otro/.test(g.plan));$('rv-gmw').classList.toggle('hide',g.plan!=='otro');
   $('rv-gl').innerHTML='Pago único del guest: <b>'+clp(guestPrecio(g))+'</b> ('+guestDesc(g)+'). No se cobra garantía.'}
-function rsvGuestOk(){
+function rsvGuestOk(){var gx=gRead();if(gx.plan==='otro'&&!(gx.monto>0&&gx.dias>=1&&gx.dias<=90)){$('rv-err').textContent='Ingresa los días (1 a 90) y el valor';return}
   var er=$('rv-err'),rut=$('rv-rut').value,nom=$('rv-nom').value.trim(),fe=$('rv-fec').value,c=gSel(),g=gRead(),T=getT();
   var m=!rutOk(rut)?'RUT inválido (revisa el dígito verificador)':T.some(function(t){return cleanRut(t.rut)===cleanRut(rut)})?'Este RUT ya es un artista registrado':rsvFind(rut)?'Este RUT ya tiene una reserva activa':nom.split(/\s+/).length<2?'Ingresa nombre y apellido':!c?'No hay un cupo seleccionado (vacaciones de un Full o spot compartido disponible)':gErr(g,c)||(!fe?'Indica la fecha de pago':'');
   if(m){er.textContent=m;return}
@@ -2859,7 +2861,7 @@ $('trut').addEventListener('input',function(){
   if(!b){b=document.createElement('div');b.id='trsv';b.className='hint';b.style.color='var(--ok)';$('e-trut').insertAdjacentElement('afterend',b)}
   if(!r){b.textContent='';return}
   if(!$('tnombre').value.trim())$('tnombre').value=r.nombre;
-  if(r.pagoUnico&&r.guest){$('tgp').value=r.guest.plan;$('tgn').value=r.guest.dias;$('tgd').value=r.guest.desde}$('tspot').value=r.spot;$('tcon').value=r.contrato;$('tcon').dispatchEvent(new Event('change'));
+  if(r.pagoUnico&&r.guest){$('tgp').value=r.guest.plan;$('tgn').value=r.guest.dias;$('tgd').value=r.guest.desde;$('tgm').value=r.guest.monto||'';updG()}$('tspot').value=r.spot;$('tcon').value=r.contrato;$('tcon').dispatchEvent(new Event('change'));
   b.textContent=r.pagoUnico?'✓ Reserva guest con pago único de '+clp(r.monto)+' pagado · '+r.spot+' · '+fdm(r.guest.desde)+' → '+fdm(guestHasta(r.guest))+'. No debe pagar el spot otra vez.':'✓ Reserva con garantía de '+clp(r.monto)+' pagada · '+r.spot+' ('+r.contrato+'). Al asignar usuario debe pagar el spot completo: '+clp(TAR[r.contrato]||0)+' (la garantía no se descuenta).'
 });
 // Contabilidad
@@ -3186,14 +3188,14 @@ $('citl').addEventListener('click',function(e){var v=e.target.closest('[data-cv]
 // ---- Contrato Guest, residentes y vacaciones, salidas y archivo de tatuadores ----
 function fD(d){return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)}
 function fdm(x){return x?x.split('-').reverse().join('-'):''}
-var GPAQ={'5':100000,'10':180000,'15':250000};
-function guestDias(g){return g.plan==='dia'?Math.max(1,+g.dias||1):+g.plan||1}
-function guestPrecio(g){return g.plan==='dia'?guestDias(g)*25000:(GPAQ[g.plan]||0)}
+var GPAQ={'5':80000,'10':160000,'15':250000};
+function guestDias(g){return g.plan==='dia'||g.plan==='otro'?Math.max(1,+g.dias||1):+g.plan||1}
+function guestPrecio(g){return g.plan==='otro'?Math.max(0,+g.monto||0):g.plan==='dia'?guestDias(g)*20000:(GPAQ[g.plan]||0)}
 function guestHasta(g){var d=new Date(g.desde+'T12:00:00');d.setDate(d.getDate()+guestDias(g)-1);return fD(d)}
-function guestDesc(g){return g.plan==='dia'?guestDias(g)+' día(s) × $25.000':guestDias(g)+' días · paquete'}
-function readGuest(){return{plan:$('tgp').value,dias:+$('tgn').value||1,desde:$('tgd').value}}
-function guestErr(){var g=readGuest();if(!g.desde)return 'Indica la fecha de inicio';if(g.plan==='dia'&&!(g.dias>=1&&g.dias<=30&&g.dias%1===0))return 'Los días deben ser entre 1 y 30';return ''}
-function updG(){var on=$('tcon').value==='Guest';$('tgbox').classList.toggle('hide',!on);$('tgnw').classList.toggle('hide',$('tgp').value!=='dia');if(on){var g=readGuest();$('tgtot').textContent='Total estadía: '+clp(guestPrecio(g))+' ('+guestDesc(g)+')'}}
+function guestDesc(g){return g.plan==='otro'?guestDias(g)+' día(s) · valor acordado':g.plan==='dia'?guestDias(g)+' día(s) × $20.000':guestDias(g)+' días · paquete'}
+function readGuest(){return{plan:$('tgp').value,dias:+$('tgn').value||1,desde:$('tgd').value,monto:+$('tgm').value||0}}
+function guestErr(){var g=readGuest();if(!g.desde)return 'Indica la fecha de inicio';if(g.plan==='dia'&&!(g.dias>=1&&g.dias<=30&&g.dias%1===0))return 'Los días deben ser entre 1 y 30';if(g.plan==='otro'&&!(g.dias>=1&&g.dias<=90&&g.monto>0))return 'Ingresa los días (1 a 90) y el valor';return ''}
+function updG(){var on=$('tcon').value==='Guest';$('tgbox').classList.toggle('hide',!on);$('tgnw').classList.toggle('hide',!/dia|otro/.test($('tgp').value));$('tgmw').classList.toggle('hide',$('tgp').value!=='otro');if(on){var g=readGuest();$('tgtot').textContent='Total estadía: '+clp(guestPrecio(g))+' ('+guestDesc(g)+')'}}
 ['tcon','tgp','tgn'].forEach(function(i){$(i).addEventListener('input',updG);$(i).addEventListener('change',updG)});
 $('tf').addEventListener('reset',function(){setTimeout(updG,0)});
 var _cap0=capErr;
@@ -3215,6 +3217,26 @@ nuevoCobro=function(t,m,CB){
   else if(t.contrato==='Full'&&(t.vac||[]).some(function(v){return mesSig(v.hasta)===m})){c.dt='monto';c.dv=100000;c.dm='Rebaja por vacaciones'}
   return c;
 };
+// Guest: acceso solo en sus fechas y archivo automático al terminar
+function guestFuera(a,f){var t=getT().filter(function(x){return x.alias===a})[0];
+  if(!t||t.contrato!=='Guest'||!t.guest||!t.guest.desde)return '';
+  if(f<t.guest.desde)return 'Tu acceso guest se habilita el '+fdm(t.guest.desde);
+  return f>guestHasta(t.guest)?'Tu cuenta guest venció el '+fdm(guestHasta(t.guest)):''}
+window.guestFuera=guestFuera;
+function caducaGuests(){try{
+  if(window.__SB&&window.__SB.mode==='client')return;
+  var T=getT(),v=T.filter(function(t){return t.contrato==='Guest'&&t.guest&&t.guest.desde&&guestHasta(t.guest)<hoyF()});if(!v.length)return;
+  var B=getBaja();v.forEach(function(t){var r=Object.assign({},t,{estado:'archivado',fbaja:hoyF(),motivo:'Estadía guest finalizada',spotAnterior:t.spot});delete r.spot;delete r.tmp;B.push(r)});
+  setBaja(B);setT(T.filter(function(t){return v.indexOf(t)<0}));
+  v.forEach(function(t){noti('ADMIN','Cuenta guest de '+t.alias+' caducada y archivada','gfin:'+t.alias+':'+t.guest.desde)});
+  if(art&&v.some(function(t){return t.alias===art.alias}))irInicio();
+}catch(e){}}
+setTimeout(caducaGuests,6000);setInterval(caducaGuests,60000);
+// Avisos: renovar el registro del equipo y permitir una prueba
+var _pr='';setInterval(function(){try{var w=who();if(w&&w!==_pr&&pushTok().split('|')[1]===w&&Notification.permission==='granted'){_pr=w;activarPush(function(){})}}catch(e){}},4000);
+$('bell').addEventListener('click',function(){var p=$('npanel'),w=who();if(!w||p.classList.contains('hide')||$('pushtest'))return;
+  var b=document.createElement('button');b.type='button';b.id='pushtest';b.className='sm';b.textContent='Enviar aviso de prueba';
+  b.onclick=function(ev){ev.stopPropagation();pushQ(w,'Prueba de avisos Sigma '+new Date().toLocaleTimeString('es-CL'));b.textContent='Prueba enviada: bloquea el celular y espera 1 minuto'};p.appendChild(b)});
 // Archivo de tatuadores
 function getBaja(){try{return JSON.parse(localStorage.getItem('tat_baja')||'[]')}catch(e){return[]}}
 function setBaja(l){try{localStorage.setItem('tat_baja',JSON.stringify(l))}catch(e){}}
@@ -3388,7 +3410,7 @@ $('tbaja').addEventListener('click',function(e){
   if(b.dataset.br!==undefined){
     var i=+b.dataset.br,bx=$('br'+i),t=B[i];if(bx.innerHTML){bx.innerHTML='';return}
     var so='<option value="">Seleccionar…</option>'+window.spotNums().map(function(n){return '<option>Spot '+n+'</option>'}).join('');
-    bx.innerHTML='<div class="hint" style="margin-top:8px">Revisa el historial antes de reincorporar. Conserva su usuario y clave; la condición de residente debe asignarse de nuevo.</div><label>Reincorporar como</label><select class="brc"><option>Full</option><option>Compartido</option><option>Guest</option></select><label>Spot</label><select class="brs">'+so+'</select><div class="brg hide"><label>Plan guest</label><select class="brgp"><option value="dia">Por día ($25.000 c/u)</option><option value="5">5 días · $100.000</option><option value="10">10 días · $180.000</option><option value="15">15 días · $250.000</option></select><label>Días (solo plan por día)</label><input type="number" class="brgn" min="1" max="30" value="1"><label>Inicio de la estadía</label><input type="date" class="brgd" value="'+hoyF()+'"></div><label>Fecha de reintegro</label><input type="date" class="brf" value="'+hoyF()+'"><div class="err"></div><button type="button" class="main" data-brok="'+i+'" style="margin-top:10px;padding:10px">Confirmar reincorporación</button>';return}
+    bx.innerHTML='<div class="hint" style="margin-top:8px">Revisa el historial antes de reincorporar. Conserva su usuario y clave; la condición de residente debe asignarse de nuevo.</div><label>Reincorporar como</label><select class="brc"><option>Full</option><option>Compartido</option><option>Guest</option></select><label>Spot</label><select class="brs">'+so+'</select><div class="brg hide"><label>Plan guest</label><select class="brgp"><option value="dia">Por día ($20.000 c/u)</option><option value="5">5 días · $80.000</option><option value="10">10 días · $160.000</option><option value="15">15 días · $250.000</option></select><label>Días (solo plan por día)</label><input type="number" class="brgn" min="1" max="30" value="1"><label>Inicio de la estadía</label><input type="date" class="brgd" value="'+hoyF()+'"></div><label>Fecha de reintegro</label><input type="date" class="brf" value="'+hoyF()+'"><div class="err"></div><button type="button" class="main" data-brok="'+i+'" style="margin-top:10px;padding:10px">Confirmar reincorporación</button>';return}
   var j=+b.dataset.brok,bx2=$('br'+j),t2=B[j],T=getT(),er=bx2.querySelector('.err'),q=function(c){return bx2.querySelector(c).value};
   var co=q('.brc'),sp=q('.brs'),f=q('.brf');
   if(!sp){er.textContent='Selecciona el spot';return}
@@ -6121,6 +6143,16 @@ body[data-role=art]::before,body[data-role=art]::after{--abg:none}
 @keyframes sglate{0%,45%,100%{transform:scale(1)}12%{transform:scale(1.16)}22%{transform:scale(1.02)}32%{transform:scale(1.1)}}
 @keyframes sggira{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 @keyframes sgarco{0%,100%{stroke-dashoffset:88}50%{stroke-dashoffset:25}}
+</style>
+<style id="v27">
+/* Apertura: icono pequeño con rueda de carga */
+.sgl.boot>div:not(#_){width:104px!important;height:104px!important}
+.sgl.boot svg:not(#_){display:block!important;animation:sggira 1.4s linear infinite}
+.sgl.boot .pc:not(#_){animation:sgarco 1.4s ease-in-out infinite!important}
+.sgl.boot img:not(#_){width:46px!important;height:auto!important;filter:brightness(0) invert(1);-webkit-mask:none!important;mask:none!important;animation:sglate 1.2s ease-in-out infinite!important}
+.sgl.boot img.dim,.sgl.boot .tinta{display:none!important}
+.sgl.boot.fin img:not(#_){animation:sgout .7s ease-in forwards!important}
+.sgl.boot.fin svg:not(#_){opacity:0;transition:opacity .3s}
 </style>
 </body>
 </html>
