@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta name="app-build" content="2026-12-30.11">
+<meta name="app-build" content="2026-12-30.13">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest-v2.json">
@@ -604,6 +604,7 @@ button:not(:disabled):active{transform:scale(.98)}
 #app div>button.main,#app div>button.sm:not(#goHome){margin-right:6px}
 </style>
 <script id="v19cfg">
+function salaTxt(sp){var n=+String(sp||'').replace(/\D/g,''),k=window.salaCfg().spots[n];return (k?'Sala '+k+' · ':'')+(sp||'')}
 window.salaCfg=function(){var c;try{c=JSON.parse(localStorage.getItem('salaCfg'))}catch(e){}
   if(!c||!c.spots){var m={};try{m=JSON.parse(localStorage.getItem('salaMap')||'{}')||{}}catch(e){}c={salas:[1,2,3],spots:{}};Object.keys(m).forEach(function(k){if(m[k])c.spots[k]=+m[k]})}
   return c};
@@ -914,7 +915,7 @@ header.hd{gap:6px;flex-wrap:nowrap}header.hd>*{min-width:0}header.hd img{max-wid
 <div id='sgrid' style='display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px'></div><div id='sgtot'></div><div id='sdet'></div>
 <div id='rsv'></div><div id='smv'></div><div id='ssum'></div><div id='sl'></div>
 </div>
-<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 J</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
+<div id='acfg' class='hide'><h2>Configuración</h2><div class='hint'>Versión 12-13 L</div><div class='hint'>Elimina datos de este dispositivo. No se puede deshacer. Se conservan los folios ya usados. Requiere la clave de administración.</div>
 <div id='wpl'></div>
 <label for='wpu'>Usuario administrador</label><input id='wpu' autocomplete='off'><label for='wpc'>Clave</label><input id='wpc' type='password' autocomplete='off'>
 <div class='err' id='wpe'></div><button type='button' class='main' id='wpb' style='background:var(--ac);border-color:var(--ac);color:#fff;padding:10px'>Borrar datos seleccionados</button></div>
@@ -3243,13 +3244,13 @@ function setBaja(l){try{localStorage.setItem('tat_baja',JSON.stringify(l))}catch
 function tatCard(t,i){
   var g=t.contrato==='Guest'&&t.guest?t.guest:null,fin=g&&guestHasta(g)<hoyF();
   var tags='<span class="tag">'+esc(t.contrato)+'</span>'+(t.res?'<span class="tag" style="background:#7a5cff;color:#fff">Residente</span>':'');
-  var dl='<dt>RUT</dt><dd>'+esc(t.rut)+'</dd><dt>Instagram</dt><dd>'+esc(t.instagram)+'</dd><dt>Teléfono</dt><dd>'+esc(t.telefono)+'</dd><dt>Correo</dt><dd>'+esc(t.correo)+'</dd><dt>Spot</dt><dd>'+esc(t.spot)+'</dd>';
+  var dl='<dt>RUT</dt><dd>'+esc(t.rut)+'</dd><dt>Instagram</dt><dd>'+esc(t.instagram)+'</dd><dt>Teléfono</dt><dd>'+esc(t.telefono)+'</dd><dt>Correo</dt><dd>'+esc(t.correo)+'</dd><dt>Sala · Spot</dt><dd>'+esc(salaTxt(t.spot))+'</dd>';
   if(g)dl+='<dt>Estadía guest</dt><dd>'+fdm(g.desde)+' → '+fdm(guestHasta(g))+' · '+guestDias(g)+' día(s) · '+clp(guestPrecio(g))+(fin?' · <b>estadía terminada</b>':'')+'</dd>';
   if(t.res)dl+='<dt>Residente desde</dt><dd>'+fdm(t.res.desde)+(resOk(t)?' · cumple 6 meses':' · cumple 6 meses el '+fdm(resFecha(t)))+'</dd>';
   (t.vac||[]).forEach(function(v){dl+='<dt>Vacaciones</dt><dd>'+fdm(v.desde)+' → '+fdm(v.hasta)+' · rebaja '+clp(100000)+' en '+mesSig(v.hasta)+' · formulario: '+esc(v.form?v.form.nombre:'—')+'</dd>'});
   var vf='';(t.vac||[]).forEach(function(v){if(v.form&&v.form.tipo&&v.form.tipo.indexOf('image')===0)vf+='<img alt="Formulario de vacaciones" src="'+v.form.data+'" style="max-width:120px;border-radius:6px;margin:6px 6px 0 0">'});
   return '<div class="tat"><label class="chk s" style="margin:0 0 6px"><input type="checkbox" class="tsel" data-i="'+i+'"><span>Seleccionar</span></label><h3>'+esc(t.alias)+tags+'</h3><div style="color:var(--mut);font-size:14px">'+esc(t.nombre)+'</div><dl>'+dl+'</dl>'+vf+
-  '<div><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-wsp="'+i+'">Entregar clave provisoria</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button>'+
+  '<div><button type="button" class="sm" data-pw="'+i+'">'+(t.hash?'Cambiar clave':'Asignar clave')+'</button> <button type="button" class="sm" data-wsp="'+i+'">Entregar clave provisoria</button> <button type="button" class="sm" data-ed="'+i+'">Editar datos</button> <button type="button" class="sm" data-sp="'+i+'">Modificar spot</button> <button type="button" class="sm" data-qa="'+i+'" style="border-color:#ff4d4f;color:#ff4d4f">Quitar y archivar</button>'+
   (t.contrato==='Guest'?' <button type="button" class="sm" data-gi="'+i+'">Incorporar</button>':'')+(t.contrato==='Full'?' <button type="button" class="sm" data-rs="'+i+'">'+(t.res?'Quitar residente':'Designar residente')+'</button>':'')+
   '</div><div id="pw'+i+'"></div><div id="ed'+i+'"></div><div id="sp'+i+'"></div><div id="gi'+i+'"></div><div id="rs'+i+'"></div></div>';
 }
@@ -4057,7 +4058,7 @@ consPdf=function(e){return logoD().then(function(lg){
   return J.output('blob')})};
 
 // ===== v5: QR de verificación por folio =====
-var VERURL='https://claude.ai/artifact/L5dZSFVJJQPoByJKJe3iUo';
+var VERURL=location.origin+location.pathname;
 function verLink(e){return VERURL+'#'+e.codigo}
 function qrPng(t){try{if(!window.qrcode)return null;var q=qrcode(0,'M');q.addData(t);q.make();var n=q.getModuleCount(),s=8,m=2,c=document.createElement('canvas');c.width=c.height=(n+2*m)*s;var x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.fillStyle='#000';for(var r=0;r<n;r++)for(var k=0;k<n;k++)if(q.isDark(r,k))x.fillRect((k+m)*s,(r+m)*s,s,s);return c.toDataURL('image/png')}catch(e){return null}}
 var _ch10=compHTML;compHTML=function(c){var h=_ch10(c);if(!c.aid||!c.codigo)return h;var q=qrPng(verLink(c));return h+'<div class="tat"><b>QR de verificación</b><div class="st">Único para el folio '+esc(c.folio)+'. Va impreso en el PDF.</div>'+(q?'<img alt="QR de verificación" src="'+q+'" style="width:150px;height:150px;background:#fff;border-radius:8px;margin-top:6px;display:block">':'<div class="st">No se pudo generar el QR en este dispositivo.</div>')+'<div class="st" style="word-break:break-all">'+esc(verLink(c))+'</div></div>'};
@@ -4234,7 +4235,7 @@ function docR(){var T=getT();if(!T.some(t=>t.alias===dsel))dsel=T[0]?T[0].alias:
  $('dsel').innerHTML=T.map(t=>'<option'+(t.alias===dsel?' selected':'')+'>'+h(t.alias)+'</option>').join('');
  var t=T.filter(x=>x.alias===dsel)[0];if(!t){$('dbody').innerHTML='<div class="hint">Aún no hay tatuadores. Créalos en RRHH → Crear usuario.</div>';return}
  var D=rget(dsel);
- $('dbody').innerHTML='<div class="tat"><b>'+h(t.nombre)+'</b><div class="st">'+h(t.rut)+' · '+h(t.contrato)+' · '+h(t.spot)+'</div></div>'+dReq(t).map(d=>{var f=D[d[0]];
+ $('dbody').innerHTML='<div class="tat"><b>'+h(t.nombre)+'</b><div class="st">'+h(t.rut)+' · '+h(t.contrato)+' · '+h(salaTxt(t.spot))+'</div></div>'+dReq(t).map(d=>{var f=D[d[0]];
   return '<div class="tat" data-t="'+d[0]+'"><h3>'+d[1]+'<span class="tag" style="background:'+(f?'var(--ok)':'var(--mut)')+'">'+(f?'✓ Cargado':'Pendiente')+'</span></h3>'+(d[2]?'<div class="hint">'+d[2]+'</div>':'')+(f?'<div class="st">'+h(f.n)+' · '+fd(f.f)+'</div>'+(f.t.indexOf('image')===0?'<img src="'+f.d+'" alt="" style="max-width:100%;max-height:150px;border-radius:6px;margin-top:6px">':'')+'<a class="sm" download="'+h(f.n)+'" href="'+f.d+'" style="display:inline-block;margin:8px 8px 0 0;text-decoration:none">Descargar</a><button type="button" class="sm" data-x="1">Eliminar</button>':'')+'<input type="file" data-up="1" accept="image/*,application/pdf" style="margin-top:8px"></div>'}).join('')}
 $('dsel').addEventListener('change',()=>{dsel=$('dsel').value;docR()});
 $('dbody').addEventListener('change',e=>{var i=e.target;if(!i.dataset.up||!i.files[0])return;var f=i.files[0],k=i.closest('[data-t]').dataset.t,er=$('dme');
@@ -6154,5 +6155,58 @@ body[data-role=art]::before,body[data-role=art]::after{--abg:none}
 .sgl.boot.fin img:not(#_){animation:sgout .7s ease-in forwards!important}
 .sgl.boot.fin svg:not(#_){opacity:0;transition:opacity .3s}
 </style>
+<script id="v28js">
+(function(){
+var cod='',box=null,t=null;
+function cerrar(){clearInterval(t);if(box)box.remove();box=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+function txt(tag,v){var n=document.createElement(tag);n.textContent=v;return n}
+function pintar(){
+  var e=null;
+  if(!(window.__SB&&window.__SB.mode==='client'))try{e=JSON.parse(localStorage.getItem('archivo')||'[]').filter(function(x){return String(x.codigo).toUpperCase()===cod})[0]}catch(x){}
+  var c=box.firstChild;c.textContent='';
+  c.appendChild(txt('b',e?'✓ Documento válido':'Verificar documento '+cod));
+  c.appendChild(txt('div',e?[e.folio,e.nombre,'Tatuador: '+e.artista,'Aprobado: '+new Date((e.aprobacion||{}).fecha).toLocaleDateString('es-CL')].join(' · '):'Aún no se encuentra en este equipo. Ingresa con tu cuenta del estudio y espera la sincronización.'));
+  var b=txt('button','Cerrar');b.type='button';b.className='sm';b.onclick=cerrar;c.appendChild(b)}
+function leer(){
+  var m=/^#(SG-[A-Z0-9-]+)$/i.exec(location.hash);if(!m)return;
+  cod=m[1].toUpperCase();clearInterval(t);if(box)box.remove();
+  box=document.createElement('div');box.style.cssText='position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:100001';
+  var c=document.createElement('div');c.style.cssText='max-width:420px;margin:auto;padding:14px;border-radius:8px;background:#111114;color:#fff;border:1px solid #e6007e;font-size:14px;line-height:1.5';
+  box.appendChild(c);document.body.appendChild(box);pintar();t=setInterval(pintar,2000)}
+window.addEventListener('hashchange',leer);leer();
+})();
+</script>
+<script id="v29js">
+(function(){
+document.getElementById('tl').addEventListener('click',function(e){var b=e.target.closest('[data-qa]');if(!b)return;
+  [].forEach.call(document.querySelectorAll('.tsel'),function(x){x.checked=x.dataset.i===b.dataset.qa});selBar();tbOpen('archivado');
+  document.getElementById('tbar').scrollIntoView({behavior:'smooth',block:'start'})});
+var f=document.getElementById('tf'),sel=document.getElementById('tspot'),campo=sel.parentNode,sala=null,firma='';
+var box=document.createElement('div');box.className='tat';
+box.innerHTML='<label for="tsala">1. Sala</label><select id="tsala"></select><div id="tsps" style="display:grid;gap:8px;margin-top:8px"></div>';
+f.insertBefore(box,f.querySelector('label[for="tnombre"]'));box.appendChild(campo);sel.style.display='none';campo.querySelector('label').style.display='none';
+var ss=box.querySelector('#tsala'),lista=box.querySelector('#tsps');
+function pintar(){
+  if(!f.offsetParent)return;
+  var c=window.salaCfg(),N=window.spotNums(),salas=c.salas.map(String);
+  if(N.some(function(n){return !c.spots[n]}))salas.push('0');
+  var v=+sel.value.replace(/\D/g,'');if(v)sala=String(c.spots[v]||0);
+  var datos=N.filter(function(n){return String(c.spots[n]||0)===sala}).map(function(n){
+    var o=spotOcc(n),q=getT().filter(function(t){return t.spot==='Spot '+n}).map(function(t){return t.alias}).join(', ');
+    return{n:n,lleno:o.lleno,t:o.full?'Ocupado (Full)':o.comp>=2?'Ocupado (2/2 compartido)':o.comp===1?'1 cupo compartido':'Libre: Full o Compartido',q:q}});
+  var sig=JSON.stringify([salas,sala,datos,sel.value]);if(sig===firma)return;firma=sig;
+  ss.innerHTML='<option value="">Seleccionar sala…</option>'+salas.map(function(x){return '<option value="'+x+'">'+(x==='0'?'Sin sala asignada':'Sala '+x)+'</option>'}).join('');ss.value=sala||'';
+  lista.textContent='';
+  datos.forEach(function(d){var b=document.createElement('button'),on=sel.value==='Spot '+d.n;b.type='button';b.className='sm';
+    b.textContent=(on?'✓ ':'')+'Spot '+d.n+' · '+d.t+(d.q?' · '+d.q:'');b.disabled=d.lleno&&!on;
+    b.style.cssText='width:100%;margin:0;text-align:left;'+(on?'border-color:#e6007e;box-shadow:inset 3px 0 0 #e6007e':'')+(b.disabled?'opacity:.45':'');
+    b.onclick=function(){if(!Array.prototype.some.call(sel.options,function(o){return o.value==='Spot '+d.n}))sel.add(new Option('Spot '+d.n,'Spot '+d.n));
+      sel.value='Spot '+d.n;var k=document.getElementById('tcon');if(!k.value&&d.t==='1 cupo compartido')k.value='Compartido';sel.dispatchEvent(new Event('change',{bubbles:true}));pintar()};
+    lista.appendChild(b)})}
+ss.onchange=function(){sala=ss.value;sel.value='';pintar()};
+f.addEventListener('reset',function(){sala=null;firma=''});
+setInterval(function(){try{pintar()}catch(e){}},700);
+})();
+</script>
 </body>
 </html>
